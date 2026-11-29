@@ -120,7 +120,8 @@
         "menuSidebarEntry": "Ver tour da barra lateral",
         "menuPageEntryPrefix": "Ver tour:",
         "menuDisableAutoTours": "Não mostrar os tours automáticos",
-        "menuEnableAutoTours": "Voltar a mostrar os tours automáticos"
+        "menuEnableAutoTours": "Voltar a mostrar os tours automáticos",
+        "menuContactSupport": "Contatar suporte"
       },
       "sidebar": {
         "welcome": "Bem-vindo ao Núcleo! Vamos te mostrar rapidamente onde está cada coisa.",
@@ -838,6 +839,20 @@
         "sabado": "Sábado",
         "domingo": "Domingo"
       }
+    },
+    "soporte": {
+      "title": "Contatar suporte",
+      "categoriaLabel": "Categoria",
+      "categoriaBug": "Reportar um problema",
+      "categoriaPregunta": "Fazer uma pergunta",
+      "categoriaFacturacion": "Faturamento",
+      "categoriaOtro": "Outro",
+      "mensajeLabel": "Mensagem",
+      "mensajePlaceholder": "Conte-nos o que aconteceu ou o que você precisa...",
+      "enviarButton": "Enviar",
+      "enviando": "Enviando...",
+      "successToast": "Mensagem enviada. Responderemos em breve.",
+      "errorToast": "Não foi possível enviar a mensagem. Tente novamente."
     },
     "analisis": {
       "title": "Análise",

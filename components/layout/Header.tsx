@@ -106,6 +106,17 @@ export default function Header({
                 >
                   {state.disabled ? t('menuEnableAutoTours') : t('menuDisableAutoTours')}
                 </button>
+                <div className="my-1.5 border-t border-gray-100" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    router.push('/dashboard/soporte')
+                  }}
+                  className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
+                >
+                  {t('menuContactSupport')}
+                </button>
               </div>
             </>
           )}

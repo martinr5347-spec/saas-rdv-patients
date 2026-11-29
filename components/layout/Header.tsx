@@ -69,9 +69,10 @@ export default function Header({
             data-tour="header-help-button"
             onClick={() => setMenuOpen((v) => !v)}
             aria-label={t('helpButtonLabel')}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 text-gray-500 hover:bg-gray-50"
+            className="flex h-9 items-center gap-1.5 rounded-full border border-gray-200 px-3 text-sm font-medium text-gray-500 hover:bg-gray-50"
           >
             <HelpIcon className="h-[18px] w-[18px]" />
+            <span className="hidden sm:inline">{t('helpButtonText')}</span>
           </button>
           {menuOpen && (
             <>

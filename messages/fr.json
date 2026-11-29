@@ -115,6 +115,7 @@
         "nextWithProgress": "Suivant ({current} sur {total})",
         "skip": "Passer",
         "helpButtonLabel": "Voir les visites guidées",
+        "helpButtonText": "Aide",
         "contextualHelpButtonLabel": "Voir la visite de cette page",
         "menuSidebarEntry": "Voir la visite de la barre latérale",
         "menuPageEntryPrefix": "Voir la visite :",

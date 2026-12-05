@@ -109,5 +109,11 @@ export function isTenantAppointmentReminderDue(
 ): boolean {
   const appointmentUtc = tenantDateTimeToUtc(date, time, timeZone)
   const reminderUtc = new Date(appointmentUtc.getTime() - hoursBefore * 60 * 60 * 1000)
-  return reminderUtc <= now
+  // Le rappel est du seulement si la fenetre est ouverte ET que le rendez-vous n'a pas deja eu
+  // lieu -- sans cette seconde condition, n'importe quel rendez-vous passe (y compris tres ancien)
+  // reste "du" indefiniment, puisque reminderUtc <= now devient vrai pour toujours une fois la
+  // date de rappel depassee. Incident reel du 2026-12-05 : la toute premiere execution du cron
+  // (jamais planifie avant ce soir) a ainsi renvoye un recordatorio WhatsApp a de vrais patients
+  // de Rocio pour des rendez-vous d'aout a novembre, deja passes depuis longtemps.
+  return reminderUtc <= now && appointmentUtc > now
 }

@@ -20,3 +20,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true })
   }
 }
+
+// Vercel Cron Jobs (vercel.json) declenche en GET, jamais en POST -- meme logique, meme
+// verification isAuthorized() (le header Authorization: Bearer <CRON_SECRET> est ajoute
+// automatiquement par Vercel). Le POST reste expose pour les appels manuels/tests existants.
+export const GET = POST

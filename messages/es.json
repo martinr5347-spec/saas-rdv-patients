@@ -731,6 +731,7 @@
       "toastCategoriasError": "Error al guardar las categorías",
       "toastGenericError": "Error al guardar",
       "toastGuardadoOk": "Cambios guardados",
+      "toastFotoError": "Los demás cambios se guardaron, pero la foto no se pudo subir (archivo muy pesado). Intenta con una imagen más liviana.",
       "tarifasTitle": "Tarificación",
       "tarifasDesc": "Gestiona el catálogo de actos de tu consultorio: renombra, define un monto de referencia, elimina o agrega uno nuevo. El monto se usará para prellenar el campo al agregar el acto en la ficha del paciente — siempre podrás modificarlo para una cita en particular.",
       "tarifasEmpty": "Sin actos en tu catálogo todavía.",

@@ -635,6 +635,12 @@ export default function SettingsView({
     if (searchParams.get('saved')) {
       toast.success(t('toastGuardadoOk'))
       router.replace('/dashboard/settings', { scroll: false })
+    } else if (searchParams.get('errorFoto')) {
+      // updateProfile redirige ici si l'upload de la photo a echoue (ex. fichier trop lourd) --
+      // le reste du profil a quand meme ete enregistre, seule la photo n'est pas passee. Sans ce
+      // cas, l'utilisateur voyait silencieusement aucun message du tout (bug reel Rocio 2026-12-06).
+      toast.error(t('toastFotoError'))
+      router.replace('/dashboard/settings', { scroll: false })
     }
   }, [searchParams, router, t])
   const patientLangue: 'es' | 'pt' = organizationLangue === 'pt' ? 'pt' : 'es'

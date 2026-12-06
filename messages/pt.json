@@ -731,6 +731,7 @@
       "toastCategoriasError": "Erro ao salvar as categorias",
       "toastGenericError": "Erro ao salvar",
       "toastGuardadoOk": "Alterações salvas",
+      "toastFotoError": "As outras alterações foram salvas, mas a foto não pôde ser enviada (arquivo muito pesado). Tente com uma imagem mais leve.",
       "tarifasTitle": "Tarifas",
       "tarifasDesc": "Gerencie o catálogo de procedimentos do seu consultório: renomeie, defina um valor de referência, remova ou adicione um novo. O valor será usado para preencher o campo ao adicionar o procedimento na ficha do paciente — você sempre poderá alterá-lo para uma consulta específica.",
       "tarifasEmpty": "Nenhum procedimento no seu catálogo ainda.",

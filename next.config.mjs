@@ -8,6 +8,14 @@ const nextConfig = {
     staleTimes: {
       dynamic: 0,
     },
+    // Next.js limite par defaut le payload d'une Server Action a 1 Mo -- trop petit pour une
+    // vraie photo de profil prise au telephone/ordinateur (updateProfile dans
+    // app/dashboard/settings/actions.ts, champ "foto"). Sans cette limite relevee, l'upload
+    // echouait silencieusement (erreur avalee par un simple console.error cote serveur, jamais
+    // affichee a la praticienne) : bug reel rapporte par Rocio le 2026-12-06.
+    serverActions: {
+      bodySizeLimit: '10mb',
+    },
     outputFileTracingIncludes: {
       // renderPrescripcionPdf (pdfkit) a migre du POST de prescripciones/route.ts vers cette route
       // "generar" (brouillon editable avant generation, cf. prompt prescripciones-borrador) --

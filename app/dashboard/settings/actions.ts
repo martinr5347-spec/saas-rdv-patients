@@ -41,6 +41,14 @@ export async function updateProfile(formData: FormData) {
 
   if (!profile?.organization_id) return
 
+  // Si l'upload de la photo echoue, on le signale via ?error=foto au lieu du ?saved= habituel --
+  // avant ce fix, l'erreur etait seulement loggee en console (console.error), jamais montree a
+  // l'utilisateur : la praticienne voyait quand meme le toast vert "Cambios guardados" alors que
+  // sa photo n'avait pas ete enregistree. Bug reel rapporte par Rocio le 2026-12-06, cause la plus
+  // probable : la limite par defaut de 1 Mo sur les Server Actions Next.js (cf. next.config.mjs,
+  // desormais relevee a 10 Mo), trop petite pour une vraie photo de telephone/ordinateur.
+  let fotoUploadFailed = false
+
   if (user?.id) {
     const nombreCompleto = String(formData.get('nombre_completo') ?? '').trim() || null
     const especialidadTexto = String(formData.get('especialidad_texto') ?? '').trim() || null
@@ -77,6 +85,7 @@ export async function updateProfile(formData: FormData) {
         userUpdate.foto_url = `${publicUrlData.publicUrl}?v=${Date.now()}`
       } else {
         console.error('Erreur upload avatar:', uploadError)
+        fotoUploadFailed = true
       }
     }
 
@@ -131,7 +140,11 @@ export async function updateProfile(formData: FormData) {
   }
 
   revalidatePath('/dashboard', 'layout')
-  redirect(`/dashboard/settings?saved=${Date.now()}`)
+  redirect(
+    fotoUploadFailed
+      ? `/dashboard/settings?errorFoto=${Date.now()}`
+      : `/dashboard/settings?saved=${Date.now()}`
+  )
 }
 
 // Carte "Facturación y plazos" : delais de paiement/aviso/recordatorio, adelanto, costo, moneda.

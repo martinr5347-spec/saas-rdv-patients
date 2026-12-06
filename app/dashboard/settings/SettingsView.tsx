@@ -489,6 +489,7 @@ function CategoriasNotasCard({
     const res = await updateCategoriasConFotoAction(next)
     if (res.ok) {
       if (res.categorias) setCategoriasConFoto(res.categorias)
+      toast.success(t('toastCategoriasSaved'))
     } else {
       toast.error(res.error ?? t('toastGenericError'))
       setCategoriasConFoto(categoriasConFoto) // revert

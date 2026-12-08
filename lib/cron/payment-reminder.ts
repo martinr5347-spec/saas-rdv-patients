@@ -27,6 +27,15 @@ export async function handlePaymentReminders() {
 
     if (!avisoPassed || paymentPassed) continue
 
+    // Le SELECT en haut de fonction peut dater de plusieurs minutes (boucle sur potentiellement
+    // beaucoup de RDV, tous tenants confondus) -- sans cette revalidation juste avant l'envoi, une
+    // patiente ayant paye entre-temps (webhook MercadoPago -> statut='pagado') recevrait quand meme
+    // une relance "pensez a payer, votre RDV va etre annule" alors que c'est deja regle. Meme classe
+    // de bug que le compare-and-swap ajoute dans payment-deadline.ts suite a l'incident Rocio du
+    // 2026-12-08.
+    const { data: current } = await supabase.from('appointments').select('statut').eq('id', appt.id).maybeSingle()
+    if (current?.statut !== 'pendiente') continue
+
     // dispatch() vérifie déjà l'idempotence par canal (email/whatsapp) avant chaque envoi —
     // un pré-check ici bloquerait la relance d'un canal en échec si un autre a déjà réussi.
     try {

@@ -194,21 +194,15 @@ export async function updateIntegraciones(formData: FormData) {
     .maybeSingle()
 
   if (!profile?.organization_id) return
-  const canManagePayments = profile.role === 'praticien' || profile.role === 'admin'
 
-  const { data: current } = await supabase
-    .from('org_settings')
-    .select('mp_notification_url')
-    .eq('organization_id', profile.organization_id)
-    .maybeSingle()
-
-  // mp_notification_url touche a l'integration de paiement -- seuls praticien/admin peuvent la
-  // modifier (pas seulement l'appartenance a l'organisation). mp_access_token lui-meme n'est plus
-  // gere ici du tout : voir updateMpAccessToken ci-dessous (validation live + chiffrement +
-  // confirmation visuelle, impossibles a faire proprement dans ce formulaire generique).
-  const mpNotificationUrl = canManagePayments
-    ? String(formData.get('mp_notification_url') ?? '')
-    : current?.mp_notification_url ?? ''
+  // mp_notification_url (champ "URL webhook de MercadoPago") retire de l'UI le 2026-12-08 : ce
+  // champ permettait au praticien de REMPLACER l'URL de webhook de Núcleo par n'importe quelle
+  // autre -- or toute la logique de confirmation de paiement (app/api/webhooks/mercadopago/route.ts)
+  // ne vit que sur l'URL de Núcleo. Un praticien le remplissant par erreur (mauvais copier-coller,
+  // test oublie) aurait pour effet de ne plus jamais recevoir aucune confirmation de paiement
+  // automatique, silencieusement -- aucun benefice reel ne justifiait ce risque. On force desormais
+  // toujours null, meme si le champ existe encore en base pour compatibilite.
+  const mpNotificationUrl = null
 
   const googleReviewLink = String(formData.get('google_review_link') ?? '').trim() || null
   const resenaDelayRaw = Number(formData.get('solicitud_resena_delay_dias'))

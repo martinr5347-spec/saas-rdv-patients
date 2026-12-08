@@ -689,7 +689,6 @@
       "clinicAddressPlaceholder": "Av. Brasil 2730, Pueblo Libre, Lima",
       "mpToken": "Token de MercadoPago",
       "mpDevPanelLink": "Recuperar mi token en {domain}",
-      "mpWebhookUrl": "URL webhook de MercadoPago",
       "googleReviewSectionTitle": "Solicitud de reseña en Google",
       "googleReviewLinkLabel": "Enlace de tu página de reseñas de Google",
       "googleReviewLinkInfo": "Enlace directo donde el paciente puede dejar su reseña (desde Google Business Profile: “Pedir reseñas” → copiar enlace).",

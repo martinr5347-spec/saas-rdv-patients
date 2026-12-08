@@ -1045,13 +1045,6 @@ export default function SettingsView({
               />
             </div>
             <div>
-              <label className="flex items-center gap-1.5 text-sm font-medium text-gray-700">
-                {t('mpWebhookUrl')}
-                <InfoTooltip text="URL que MercadoPago usa para avisarte automáticamente cuando un paciente paga." />
-              </label>
-              <input name="mp_notification_url" defaultValue={settings?.mp_notification_url ?? ''} className={inputClass} />
-            </div>
-            <div>
               <MercadoPagoWebhookSecretField
                 mpWebhookSecretConfigured={mpWebhookSecretConfigured}
                 mpWebhookSecretLast4={mpWebhookSecretLast4}

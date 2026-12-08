@@ -61,6 +61,34 @@ export async function validateMercadoPagoToken(
   }
 }
 
+// Une notification Webhooks MercadoPago (notification_url) n'envoie JAMAIS le statut, le montant
+// ou l'external_reference directement dans son corps -- seulement { data: { id: "<payment_id>" } }.
+// Il faut ensuite interroger l'API avec cet id pour obtenir le paiement reel. Avant ce fix, le
+// webhook (app/api/webhooks/mercadopago/route.ts) lisait ces champs directement sur le corps recu,
+// qui ne les contient jamais pour une vraie notification asynchrone : external_reference valait donc
+// toujours null et la fonction s'arretait sans jamais marquer le RDV "pagado". Bug reel decouvert le
+// 2026-12-08 (patiente "Emily de Ginebra" : paiement MercadoPago reel, jamais reflete dans Núcleo).
+export async function getMercadoPagoPayment(
+  accessToken: string,
+  paymentId: string
+): Promise<{ status: string; externalReference: string | null; transactionAmount: number | null } | null> {
+  try {
+    const res = await fetch(`https://api.mercadopago.com/v1/payments/${paymentId}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    })
+    if (!res.ok) return null
+    const data = await res.json().catch(() => null)
+    if (!data || typeof data.status !== 'string') return null
+    return {
+      status: data.status,
+      externalReference: typeof data.external_reference === 'string' ? data.external_reference : null,
+      transactionAmount: typeof data.transaction_amount === 'number' ? data.transaction_amount : null,
+    }
+  } catch {
+    return null
+  }
+}
+
 export function verifyMercadoPagoWebhook(
   xSignature: string | null,
   xRequestId: string | null,

@@ -441,7 +441,14 @@ export async function POST(req: Request, { params }: { params: { slug: string } 
       // "pas de lien de paiement" plutot que de faire planter toute la reservation.
       const accessToken = settings.mp_access_token ? decryptSecret(settings.mp_access_token) : process.env.MP_ACCESS_TOKEN_TEST
       if (accessToken) {
-        const notificationUrl = settings.mp_notification_url || `${process.env.NEXT_PUBLIC_APP_URL}/api/webhooks/mercadopago`
+        // external_ref en query param : une notification Webhooks MercadoPago ne contient que
+        // { data: { id: payment_id } }, jamais l'external_reference ni l'organisation -- impossible
+        // de savoir quel token MercadoPago (propre a chaque praticien) utiliser pour interroger
+        // l'API sans cet identifiant transmis dans l'URL elle-meme (MercadoPago renvoie les query
+        // params de notification_url tels quels). Applique meme si mp_notification_url a ete
+        // personnalisee en Configuracion -- le mecanisme en depend dans tous les cas.
+        const baseNotificationUrl = settings.mp_notification_url || `${process.env.NEXT_PUBLIC_APP_URL}/api/webhooks/mercadopago`
+        const notificationUrl = `${baseNotificationUrl}${baseNotificationUrl.includes('?') ? '&' : '?'}external_ref=${encodeURIComponent(externalRef)}`
         const successUrl = `${process.env.NEXT_PUBLIC_APP_URL}/reservar/${params.slug}`
         const mpResult = await createPaymentLink({
           accessToken,

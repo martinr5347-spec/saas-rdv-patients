@@ -294,6 +294,103 @@ function MercadoPagoTokenField({
   )
 }
 
+// Secret de signature webhook MercadoPago -- meme pattern que MercadoPagoTokenField ci-dessus
+// (champ masque, jamais prefill avec la vraie valeur, indicateur "configure (...XXXX)"), mais sans
+// validation live possible : il n'existe pas d'endpoint MercadoPago pour "tester" un secret hors
+// reception d'une vraie notification, donc pas de toast "Conectado como X" ici, juste une
+// confirmation d'enregistrement.
+function MercadoPagoWebhookSecretField({
+  mpWebhookSecretConfigured,
+  mpWebhookSecretLast4,
+  pays,
+  updateMpWebhookSecretAction,
+}: {
+  mpWebhookSecretConfigured: boolean
+  mpWebhookSecretLast4: string | null
+  pays: string | null
+  updateMpWebhookSecretAction: (secret: string) => Promise<{ ok: boolean; error?: string; last4?: string }>
+}) {
+  const t = useTranslations('dashboard.settings')
+  const [configured, setConfigured] = useState(mpWebhookSecretConfigured)
+  const [last4, setLast4] = useState(mpWebhookSecretLast4)
+  const devPanelUrl = getMercadoPagoDevPanelUrl(pays ?? 'PE')
+  const devPanelDomain = devPanelUrl.replace('https://www.', '').replace(/^https?:\/\//, '')
+  const [editing, setEditing] = useState(!mpWebhookSecretConfigured)
+  const [secretDraft, setSecretDraft] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  const save = async () => {
+    if (!secretDraft.trim()) return
+    setSaving(true)
+    const res = await updateMpWebhookSecretAction(secretDraft.trim())
+    if (res.ok) {
+      setConfigured(true)
+      setLast4(res.last4 ?? null)
+      setEditing(false)
+      setSecretDraft('')
+      toast.success(t('mpWebhookSecretSaved'))
+    } else {
+      toast.error(res.error ?? t('toastMpWebhookSecretError'))
+    }
+    setSaving(false)
+  }
+
+  if (configured && !editing) {
+    return (
+      <div>
+        <label className="flex items-center gap-1.5 text-sm font-medium text-gray-700">
+          {t('mpWebhookSecret')}
+          <InfoTooltip text={t('mpWebhookSecretInfo')} />
+        </label>
+        <div className="mt-1 flex items-center gap-3">
+          <span className="text-sm text-gray-600">{t('mpWebhookSecretConnected', { last4: last4 ?? '' })}</span>
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="text-sm font-medium text-[#6926D2] hover:underline"
+          >
+            {t('mpTokenChange')}
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div>
+      <label className="flex items-center gap-1.5 text-sm font-medium text-gray-700">
+        {t('mpWebhookSecret')}
+        <InfoTooltip text={t('mpWebhookSecretInfo')} />
+      </label>
+      <a
+        href={devPanelUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-1 inline-block text-xs font-medium text-[#6926D2] hover:underline"
+      >
+        {t('mpDevPanelLink', { domain: devPanelDomain })}
+      </a>
+      <div className="mt-1 flex gap-2">
+        <input
+          type="password"
+          value={secretDraft}
+          onChange={(e) => setSecretDraft(e.target.value)}
+          placeholder={t('mpWebhookSecretPlaceholder')}
+          className="mt-0 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-800 focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400"
+        />
+        <button
+          type="button"
+          onClick={save}
+          disabled={saving || !secretDraft.trim()}
+          className="shrink-0 rounded-lg bg-[#6926D2] px-4 py-2 text-sm font-medium text-white transition-all hover:bg-[#5a1fb0] disabled:opacity-50"
+        >
+          {saving ? '...' : t('save')}
+        </button>
+      </div>
+    </div>
+  )
+}
+
 interface ActoCatalogoSettings {
   id: string
   nombre: string
@@ -581,6 +678,8 @@ export default function SettingsView({
   codigoSeguridadUpdatedAt,
   mpTokenConfigured,
   mpTokenLast4,
+  mpWebhookSecretConfigured,
+  mpWebhookSecretLast4,
   actos,
   updateProfileAction,
   updateFacturacionAction,
@@ -591,6 +690,7 @@ export default function SettingsView({
   updateCategoriasNotasAction,
   updateCategoriasConFotoAction,
   updateMpAccessTokenAction,
+  updateMpWebhookSecretAction,
   updateActosCatalogoAction,
 }: {
   settings: OrgSettings | null
@@ -608,6 +708,8 @@ export default function SettingsView({
   codigoSeguridadUpdatedAt: string | null
   mpTokenConfigured: boolean
   mpTokenLast4: string | null
+  mpWebhookSecretConfigured: boolean
+  mpWebhookSecretLast4: string | null
   actos: ActoCatalogoSettings[]
   updateProfileAction: (formData: FormData) => void
   updateFacturacionAction: (formData: FormData) => void
@@ -618,6 +720,7 @@ export default function SettingsView({
   updateCategoriasNotasAction: (categorias: string[]) => Promise<{ ok: boolean; error?: string; categorias?: string[] }>
   updateCategoriasConFotoAction: (categorias: string[]) => Promise<{ ok: boolean; error?: string; categorias?: string[] }>
   updateMpAccessTokenAction: (token: string) => Promise<{ ok: boolean; error?: string; nickname?: string; email?: string; last4?: string }>
+  updateMpWebhookSecretAction: (secret: string) => Promise<{ ok: boolean; error?: string; last4?: string }>
   updateActosCatalogoAction: (
     actuales: { id: string; nombre: string; precio: number | null }[],
     nuevos: { nombre: string; precio: number | null }[]
@@ -947,6 +1050,14 @@ export default function SettingsView({
                 <InfoTooltip text="URL que MercadoPago usa para avisarte automáticamente cuando un paciente paga." />
               </label>
               <input name="mp_notification_url" defaultValue={settings?.mp_notification_url ?? ''} className={inputClass} />
+            </div>
+            <div>
+              <MercadoPagoWebhookSecretField
+                mpWebhookSecretConfigured={mpWebhookSecretConfigured}
+                mpWebhookSecretLast4={mpWebhookSecretLast4}
+                pays={organizationPays}
+                updateMpWebhookSecretAction={updateMpWebhookSecretAction}
+              />
             </div>
           </div>
 

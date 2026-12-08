@@ -387,6 +387,42 @@ export async function updateMpAccessToken(token: string): Promise<{ ok: boolean;
   }
 }
 
+// Secret de signature webhook MercadoPago -- propre a chaque organisation (chaque praticien a sa
+// propre application MercadoPago, donc son propre secret genere dans leur panneau developpeur,
+// Tus integraciones > [ton app] > Webhooks > Clave secreta). Pas de validation live possible (pas
+// d'endpoint MercadoPago pour "tester" un secret hors reception d'une vraie notification) --
+// seulement stocke chiffre, comme mp_access_token.
+export async function updateMpWebhookSecret(secret: string): Promise<{ ok: boolean; error?: string; last4?: string }> {
+  const supabase = createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  const { data: profile } = await supabase
+    .from('users')
+    .select('organization_id, role')
+    .eq('id', user?.id ?? '')
+    .maybeSingle()
+
+  if (!profile?.organization_id) return { ok: false, error: 'No autorizado' }
+  if (profile.role !== 'praticien' && profile.role !== 'admin') {
+    return { ok: false, error: 'No tienes permiso para modificar la integración de pagos' }
+  }
+
+  const trimmed = secret.trim()
+  if (!trimmed) return { ok: false, error: 'Ingresa una clave secreta' }
+
+  const { error } = await supabase
+    .from('org_settings')
+    .update({ mp_webhook_secret: encryptSecret(trimmed) })
+    .eq('organization_id', profile.organization_id)
+
+  if (error) return { ok: false, error: error.message }
+
+  revalidatePath('/dashboard/settings')
+  return { ok: true, last4: trimmed.slice(-4) }
+}
+
 // Le compte Twilio (subaccount SID, numero WhatsApp, token) est gere et paye entierement par
 // Martin, jamais par le praticien -- cf. TwilioSettingsFields retire de SettingsView.tsx. Cette
 // action reste exportee (donc joignable en appel direct hors UI, ex. requete reseau directe vers

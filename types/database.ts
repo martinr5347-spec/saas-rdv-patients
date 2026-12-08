@@ -158,6 +158,7 @@ export interface Database {
           monto_acompte: number
           calendly_url: string | null
           mp_access_token: string | null
+          mp_webhook_secret: string | null
           mp_notification_url: string | null
           canal_email: boolean
           canal_whatsapp: boolean
@@ -189,6 +190,7 @@ export interface Database {
           monto_acompte?: number
           calendly_url?: string | null
           mp_access_token?: string | null
+          mp_webhook_secret?: string | null
           mp_notification_url?: string | null
           canal_email?: boolean
           canal_whatsapp?: boolean
@@ -220,6 +222,7 @@ export interface Database {
           monto_acompte?: number
           calendly_url?: string | null
           mp_access_token?: string | null
+          mp_webhook_secret?: string | null
           mp_notification_url?: string | null
           canal_email?: boolean
           canal_whatsapp?: boolean

@@ -10,6 +10,7 @@ import {
   updateCategoriasNotas,
   updateCategoriasConFoto,
   updateMpAccessToken,
+  updateMpWebhookSecret,
   updateActosCatalogo,
 } from './actions'
 import { decryptSecret } from '@/lib/crypto/settingsEncryption'
@@ -35,7 +36,7 @@ export default async function SettingsPage() {
   const { data: settingsRaw } = await supabase
     .from('org_settings')
     .select(
-      'delai_paiement_h, delai_aviso_h, delai_rappel_h, monto_acompte, costo_total, monnaie, calendly_url, mp_access_token, mp_notification_url, canal_email, canal_whatsapp, variantes_mensaje, categorias_notas, categorias_con_foto, variante_control_recall, control_recall_anticipacion_dias, google_review_link, solicitud_resena_activa, solicitud_resena_delay_dias, plantilla_prescripcion'
+      'delai_paiement_h, delai_aviso_h, delai_rappel_h, monto_acompte, costo_total, monnaie, calendly_url, mp_access_token, mp_webhook_secret, mp_notification_url, canal_email, canal_whatsapp, variantes_mensaje, categorias_notas, categorias_con_foto, variante_control_recall, control_recall_anticipacion_dias, google_review_link, solicitud_resena_activa, solicitud_resena_delay_dias, plantilla_prescripcion'
     )
     .eq('organization_id', profile?.organization_id ?? '')
     .maybeSingle()
@@ -49,6 +50,16 @@ export default async function SettingsPage() {
       // Valeur stockée avant le chiffrement (legacy en clair) ou corrompue -- ne pas planter la
       // page pour autant, juste ne pas afficher les 4 derniers chiffres.
       console.error('Erreur déchiffrement mp_access_token:', e)
+    }
+  }
+
+  const mpWebhookSecretConfigured = !!settingsRaw?.mp_webhook_secret
+  let mpWebhookSecretLast4: string | null = null
+  if (settingsRaw?.mp_webhook_secret) {
+    try {
+      mpWebhookSecretLast4 = decryptSecret(settingsRaw.mp_webhook_secret).slice(-4)
+    } catch (e) {
+      console.error('Erreur déchiffrement mp_webhook_secret:', e)
     }
   }
 
@@ -118,6 +129,8 @@ export default async function SettingsPage() {
       codigoSeguridadUpdatedAt={profile?.codigo_seguridad_updated_at ?? null}
       mpTokenConfigured={mpTokenConfigured}
       mpTokenLast4={mpTokenLast4}
+      mpWebhookSecretConfigured={mpWebhookSecretConfigured}
+      mpWebhookSecretLast4={mpWebhookSecretLast4}
       actos={actos}
       updateProfileAction={updateProfile}
       updateFacturacionAction={updateFacturacion}
@@ -128,6 +141,7 @@ export default async function SettingsPage() {
       updateCategoriasNotasAction={updateCategoriasNotas}
       updateCategoriasConFotoAction={updateCategoriasConFoto}
       updateMpAccessTokenAction={updateMpAccessToken}
+      updateMpWebhookSecretAction={updateMpWebhookSecret}
       updateActosCatalogoAction={updateActosCatalogo}
     />
   )

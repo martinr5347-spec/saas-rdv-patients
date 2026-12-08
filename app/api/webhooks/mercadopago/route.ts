@@ -21,12 +21,10 @@ export async function POST(req: Request) {
   const xSignature = req.headers.get('x-signature')
   const xRequestId = req.headers.get('x-request-id')
 
-  const secret = process.env.WEBHOOK_SECRET_MERCADOPAGO
-  if (secret && dataId) {
-    if (!verifyMercadoPagoWebhook(xSignature, xRequestId, dataId, secret)) {
-      return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
-    }
-  }
+  // La verification de signature se fait plus bas, APRES avoir resolu l'organisation -- chaque
+  // praticien a sa propre application MercadoPago, donc son propre secret (mp_webhook_secret,
+  // Configuracion > Integraciones), distinct du token WEBHOOK_SECRET_MERCADOPAGO global qui ne
+  // couvrirait correctement qu'une seule organisation a la fois.
 
   // On tente quand meme de lire le corps (certaines notifications legacy/IPN l'incluent), mais on
   // ne s'y fie plus pour les champs sensibles -- seulement comme repli si dataId manque dans l'URL.
@@ -47,7 +45,7 @@ export async function POST(req: Request) {
 
   const { data: appointment } = await supabase
     .from('appointments')
-    .select('id, organization_id, monto_acompte, statut, organizations(org_settings(mp_access_token))')
+    .select('id, organization_id, monto_acompte, statut, organizations(org_settings(mp_access_token, mp_webhook_secret))')
     .eq('mp_external_ref', externalRef)
     .maybeSingle()
 
@@ -61,9 +59,24 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, idempotent: true })
   }
 
-  const encryptedToken = (appointment.organizations as { org_settings?: { mp_access_token: string | null } | null } | null)
-    ?.org_settings?.mp_access_token
-  const accessToken = encryptedToken ? decryptSecret(encryptedToken) : process.env.MP_ACCESS_TOKEN_TEST
+  const orgSettings = (appointment.organizations as { org_settings?: { mp_access_token: string | null; mp_webhook_secret: string | null } | null } | null)
+    ?.org_settings
+
+  // Secret propre a l'organisation en priorite (chaque praticien a sa propre application
+  // MercadoPago) ; repli sur l'ancienne variable globale pour compat le temps que tout le monde
+  // renseigne la sienne ; si aucun des deux n'est configure, on ne bloque pas (comportement
+  // d'avant ce fix) mais c'est signale.
+  const webhookSecret = orgSettings?.mp_webhook_secret ? decryptSecret(orgSettings.mp_webhook_secret) : process.env.WEBHOOK_SECRET_MERCADOPAGO
+  if (webhookSecret && dataId) {
+    if (!verifyMercadoPagoWebhook(xSignature, xRequestId, dataId, webhookSecret)) {
+      console.error('MercadoPago webhook: signature invalide', { organizationId: appointment.organization_id })
+      return NextResponse.json({ error: 'Invalid signature' }, { status: 400 })
+    }
+  } else if (!webhookSecret) {
+    console.error('MercadoPago webhook: aucun secret configure (ni org, ni global) pour organisation', appointment.organization_id)
+  }
+
+  const accessToken = orgSettings?.mp_access_token ? decryptSecret(orgSettings.mp_access_token) : process.env.MP_ACCESS_TOKEN_TEST
   if (!accessToken) {
     console.error('MercadoPago webhook: pas de token pour organisation', appointment.organization_id)
     await alertAdminEmail('Webhook MercadoPago : token manquant', `<p>Organization : ${appointment.organization_id}</p>`)

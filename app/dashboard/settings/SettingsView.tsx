@@ -368,7 +368,7 @@ function MercadoPagoWebhookSecretField({
         rel="noopener noreferrer"
         className="mt-1 inline-block text-xs font-medium text-[#6926D2] hover:underline"
       >
-        {t('mpDevPanelLink', { domain: devPanelDomain })}
+        {t('mpWebhookSecretDevPanelLink', { domain: devPanelDomain })}
       </a>
       <div className="mt-1 flex gap-2">
         <input

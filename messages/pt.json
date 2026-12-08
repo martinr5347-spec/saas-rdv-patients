@@ -719,6 +719,7 @@
       "mpTokenPlaceholder": "Colar novo token",
       "toastMpTokenError": "Erro ao salvar o token",
       "mpWebhookSecret": "Chave secreta do webhook MercadoPago",
+      "mpWebhookSecretDevPanelLink": "Recuperar meu token e minha chave secreta em {domain}",
       "mpWebhookSecretInfo": "No seu painel MercadoPago: Tus integraciones → sua aplicação → Webhooks → copie a \"Clave secreta\" (assinatura). Permite verificar que os avisos de pagamento vêm realmente do MercadoPago. Opcional, mas recomendado.",
       "mpWebhookSecretConnected": "Configurada · termina em ••••{last4}",
       "mpWebhookSecretPlaceholder": "Colar a chave secreta",

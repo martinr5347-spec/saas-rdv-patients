@@ -89,6 +89,38 @@ export async function getMercadoPagoPayment(
   }
 }
 
+// Reconciliation proactive (digest admin quotidien, lib/cron/admin-digest.ts) : contrairement a
+// getMercadoPagoPayment ci-dessus (qui a besoin du payment_id recu par webhook), on ne dispose ici
+// QUE de notre external_reference pour un RDV reste "pendiente" trop longtemps -- l'endpoint
+// /v1/payments/search avec le filtre external_reference est le seul moyen officiel de retrouver un
+// paiement MercadoPago sans passer par le webhook. Lecture seule stricte (jamais d'ecriture cote
+// MercadoPago), utilisee uniquement pour detecter si un paiement a ete reellement approuve alors que
+// Nucleo ignore encore cette information (symptome exact du bug webhook corrige le 2026-12-08).
+export async function searchMercadoPagoPaymentByExternalRef(
+  accessToken: string,
+  externalRef: string
+): Promise<{ status: string; transactionAmount: number | null } | null> {
+  try {
+    const url = `https://api.mercadopago.com/v1/payments/search?external_reference=${encodeURIComponent(externalRef)}`
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${accessToken}` } })
+    if (!res.ok) return null
+    const data = await res.json().catch(() => null)
+    const results = Array.isArray(data?.results) ? data.results : []
+    // Un external_reference n'est en pratique associe qu'a un seul paiement reel (un RDV = une
+    // preference MercadoPago), mais s'il y en avait plusieurs on priorise le premier "approved"
+    // trouve -- jamais le plus recent au hasard, qui pourrait etre un essai rejete ulterieur.
+    const approved = results.find((p: unknown) => (p as { status?: string })?.status === 'approved')
+    const chosen = approved ?? results[0] ?? null
+    if (!chosen || typeof chosen.status !== 'string') return null
+    return {
+      status: chosen.status,
+      transactionAmount: typeof chosen.transaction_amount === 'number' ? chosen.transaction_amount : null,
+    }
+  } catch {
+    return null
+  }
+}
+
 export function verifyMercadoPagoWebhook(
   xSignature: string | null,
   xRequestId: string | null,

@@ -346,6 +346,7 @@ export interface Database {
           alerta_clinica_updated_at: string | null
           proximo_control_fecha: string | null
           proximo_control_meses: number | null
+          proximo_control_unidad: 'semana' | 'mes' | null
           proximo_control_enviado: boolean
           proximo_control_enviado_at: string | null
           proximo_control_relanzado: boolean
@@ -364,6 +365,7 @@ export interface Database {
           alerta_clinica_updated_at?: string | null
           proximo_control_fecha?: string | null
           proximo_control_meses?: number | null
+          proximo_control_unidad?: 'semana' | 'mes' | null
           proximo_control_enviado?: boolean
           proximo_control_enviado_at?: string | null
           proximo_control_relanzado?: boolean
@@ -382,6 +384,7 @@ export interface Database {
           alerta_clinica_updated_at?: string | null
           proximo_control_fecha?: string | null
           proximo_control_meses?: number | null
+          proximo_control_unidad?: 'semana' | 'mes' | null
           proximo_control_enviado?: boolean
           proximo_control_enviado_at?: string | null
           proximo_control_relanzado?: boolean

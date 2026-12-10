@@ -26,6 +26,7 @@ export default async function AppointmentDetailPage({
     fecha_nacimiento: string | null
     proximo_control_fecha: string | null
     proximo_control_meses: number | null
+    proximo_control_unidad: 'semana' | 'mes' | null
     proximo_control_enviado: boolean
     proximo_control_enviado_at: string | null
   } | null

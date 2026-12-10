@@ -63,7 +63,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   const { data: patientRow } = await supabase
     .from('patients')
     .select(
-      'alerta_clinica, alerta_clinica_updated_at, organization_id, proximo_control_fecha, proximo_control_meses, proximo_control_enviado, proximo_control_enviado_at, proximo_control_photo_note_id'
+      'alerta_clinica, alerta_clinica_updated_at, organization_id, proximo_control_fecha, proximo_control_meses, proximo_control_unidad, proximo_control_enviado, proximo_control_enviado_at, proximo_control_photo_note_id'
     )
     .eq('id', params.id)
     .single()
@@ -94,6 +94,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     proximoControl: {
       fecha: patientRow?.proximo_control_fecha ?? null,
       meses: patientRow?.proximo_control_meses ?? null,
+      unidad: patientRow?.proximo_control_unidad ?? null,
       enviado: patientRow?.proximo_control_enviado ?? false,
       enviadoAt: patientRow?.proximo_control_enviado_at ?? null,
       photoNoteId: patientRow?.proximo_control_photo_note_id ?? null,

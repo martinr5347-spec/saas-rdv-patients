@@ -70,11 +70,13 @@ interface DraftSessionEntry {
   photos: DraftPhoto[]
   programarRecordatorio?: boolean // uniquement pertinent pour categoria === CATEGORIA_CONTROL
   controlMeses?: number | ''
+  controlUnidad?: 'semana' | 'mes'
 }
 
 interface ProximoControl {
   fecha: string | null
   meses: number | null
+  unidad: 'semana' | 'mes' | null
   enviado: boolean
   enviadoAt: string | null
   photoNoteId: string | null
@@ -466,6 +468,7 @@ function NotasClinicasCard({
   const [openPhotos, setOpenPhotos] = useState<DraftPhoto[]>([])
   const [openProgramarRecordatorio, setOpenProgramarRecordatorio] = useState(false)
   const [openControlMeses, setOpenControlMeses] = useState<number | ''>('')
+  const [openControlUnidad, setOpenControlUnidad] = useState<'semana' | 'mes'>('mes')
   const [comentarioFinal, setComentarioFinal] = useState('') // libre, optionnel, couvre toute la session
   const [savingSession, setSavingSession] = useState(false)
   const draftFileInputRef = useRef<HTMLInputElement>(null)
@@ -609,6 +612,7 @@ function NotasClinicasCard({
     setOpenPhotos(existing?.photos ?? [])
     setOpenProgramarRecordatorio(existing?.programarRecordatorio ?? false)
     setOpenControlMeses(existing?.controlMeses ?? '')
+    setOpenControlUnidad(existing?.controlUnidad ?? 'mes')
   }
 
   const closeChip = () => {
@@ -617,6 +621,7 @@ function NotasClinicasCard({
     setOpenPhotos([])
     setOpenProgramarRecordatorio(false)
     setOpenControlMeses('')
+    setOpenControlUnidad('mes')
     resetQrState()
   }
 
@@ -633,6 +638,7 @@ function NotasClinicasCard({
         photos: openPhotos,
         programarRecordatorio: categoria === CATEGORIA_CONTROL ? openProgramarRecordatorio : undefined,
         controlMeses: categoria === CATEGORIA_CONTROL ? openControlMeses : undefined,
+        controlUnidad: categoria === CATEGORIA_CONTROL ? openControlUnidad : undefined,
       },
     ])
     closeChip()
@@ -878,6 +884,7 @@ function NotasClinicasCard({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           proximo_control_meses: controlEntry.controlMeses,
+          proximo_control_unidad: controlEntry.controlUnidad ?? 'mes',
           proximo_control_photo_note_id: diagnosticoConFoto?.id ?? null,
           proximo_control_sesion_id: sesionId,
         }),
@@ -887,6 +894,7 @@ function NotasClinicasCard({
         setProximoControl({
           fecha: patchData.patient.proximo_control_fecha,
           meses: patchData.patient.proximo_control_meses,
+          unidad: patchData.patient.proximo_control_unidad,
           enviado: false,
           enviadoAt: null,
           photoNoteId: patchData.patient.proximo_control_photo_note_id,
@@ -1538,7 +1546,11 @@ function NotasClinicasCard({
             </p>
             <p className="text-xs text-orange-600">
               {new Date(proximoControl.fecha).toLocaleDateString(intlLocale)}
-              {proximoControl.meses ? ` · ${t('proximoControlDentroDe', { months: proximoControl.meses })}` : ''}
+              {proximoControl.meses
+                ? proximoControl.unidad === 'semana'
+                  ? ` · ${t('proximoControlDentroDeSemanas', { weeks: proximoControl.meses })}`
+                  : ` · ${t('proximoControlDentroDe', { months: proximoControl.meses })}`
+                : ''}
             </p>
           </div>
           <button
@@ -1822,16 +1834,33 @@ function NotasClinicasCard({
               </label>
               {openProgramarRecordatorio && (
                 <select
-                  value={openControlMeses}
-                  onChange={(e) => setOpenControlMeses(e.target.value ? parseInt(e.target.value, 10) : '')}
+                  value={openControlMeses === '' ? '' : `${openControlMeses}-${openControlUnidad}`}
+                  onChange={(e) => {
+                    if (!e.target.value) {
+                      setOpenControlMeses('')
+                      return
+                    }
+                    const [qty, unidad] = e.target.value.split('-') as [string, 'semana' | 'mes']
+                    setOpenControlMeses(parseInt(qty, 10))
+                    setOpenControlUnidad(unidad)
+                  }}
                   className="mt-2 w-full rounded-lg border border-orange-200 bg-white px-2.5 py-1.5 text-xs text-gray-700 focus:border-orange-400 focus:outline-none"
                 >
                   <option value="">{t('elegirEllipsis')}</option>
-                  {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-                    <option key={m} value={m}>
-                      {t('elegirMesesOption', { months: m })}
-                    </option>
-                  ))}
+                  <optgroup label={t('elegirSemanasGroupLabel')}>
+                    {Array.from({ length: 3 }, (_, i) => i + 1).map((s) => (
+                      <option key={`semana-${s}`} value={`${s}-semana`}>
+                        {t('elegirSemanasOption', { weeks: s })}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label={t('elegirMesesGroupLabel')}>
+                    {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                      <option key={`mes-${m}`} value={`${m}-mes`}>
+                        {t('elegirMesesOption', { months: m })}
+                      </option>
+                    ))}
+                  </optgroup>
                 </select>
               )}
               <p className="mt-1.5 text-[11px] text-orange-500">

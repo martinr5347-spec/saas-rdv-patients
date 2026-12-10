@@ -215,16 +215,19 @@ function ProximoControlInput({
   referenciaFecha,
   initialFecha,
   initialMeses,
+  initialUnidad,
 }: {
   patientId: string
   referenciaFecha: string
   initialFecha: string | null
   initialMeses: number | null
+  initialUnidad: 'semana' | 'mes' | null
 }) {
   const t = useTranslations('dashboard.appointmentDetail')
   const locale = useLocale()
   const intlLocale = INTL_LOCALE[locale] ?? 'es-PE'
   const [meses, setMeses] = useState<number | ''>(initialMeses ?? '')
+  const [unidad, setUnidad] = useState<'semana' | 'mes'>(initialUnidad ?? 'mes')
   const [fecha, setFecha] = useState(initialFecha)
   const [loading, setLoading] = useState(false)
 
@@ -234,7 +237,7 @@ function ProximoControlInput({
     const res = await fetch(`/api/patients/${patientId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ proximo_control_meses: meses, proximo_control_referencia_fecha: referenciaFecha }),
+      body: JSON.stringify({ proximo_control_meses: meses, proximo_control_unidad: unidad, proximo_control_referencia_fecha: referenciaFecha }),
     })
     if (res.ok) {
       const data = await res.json()
@@ -256,6 +259,7 @@ function ProximoControlInput({
     if (res.ok) {
       setFecha(null)
       setMeses('')
+      setUnidad('mes')
       toast.success(t('toastControlCancelado'))
     } else {
       toast.error(t('toastErrorCancelarControl'))
@@ -284,16 +288,33 @@ function ProximoControlInput({
       ) : (
         <div className="flex items-center gap-2">
           <select
-            value={meses}
-            onChange={(e) => setMeses(e.target.value ? parseInt(e.target.value, 10) : '')}
+            value={meses === '' ? '' : `${meses}-${unidad}`}
+            onChange={(e) => {
+              if (!e.target.value) {
+                setMeses('')
+                return
+              }
+              const [qty, nuevaUnidad] = e.target.value.split('-') as [string, 'semana' | 'mes']
+              setMeses(parseInt(qty, 10))
+              setUnidad(nuevaUnidad)
+            }}
             className="rounded-xl border border-gray-200 px-3 py-2 text-sm text-gray-700 focus:border-[#6926D2] focus:outline-none focus:ring-1 focus:ring-[#6926D2]"
           >
             <option value="">{t('elegirEllipsis')}</option>
-            {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
-              <option key={m} value={m}>
-                {t('dentroDeMesesOption', { months: m })}
-              </option>
-            ))}
+            <optgroup label={t('elegirSemanasGroupLabel')}>
+              {Array.from({ length: 3 }, (_, i) => i + 1).map((s) => (
+                <option key={`semana-${s}`} value={`${s}-semana`}>
+                  {t('dentroDeSemanasOption', { weeks: s })}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label={t('elegirMesesGroupLabel')}>
+              {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
+                <option key={`mes-${m}`} value={`${m}-mes`}>
+                  {t('dentroDeMesesOption', { months: m })}
+                </option>
+              ))}
+            </optgroup>
           </select>
           <button
             type="button"
@@ -447,6 +468,7 @@ export default function AppointmentDetailView({
     fecha_nacimiento: string | null
     proximo_control_fecha: string | null
     proximo_control_meses: number | null
+    proximo_control_unidad: 'semana' | 'mes' | null
     proximo_control_enviado: boolean
     proximo_control_enviado_at: string | null
   } | null
@@ -565,6 +587,7 @@ export default function AppointmentDetailView({
             referenciaFecha={appointment.fecha_cita}
             initialFecha={patient.proximo_control_fecha}
             initialMeses={patient.proximo_control_meses}
+            initialUnidad={patient.proximo_control_unidad}
           />
         )}
 

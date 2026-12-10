@@ -39,6 +39,16 @@
   outline: none;
 }
 
+/* RDV pendiente de pago ou confirmado (pas encore "pagado") -- style hachure/semi-transparent
+   distinct du plein violet ci-dessus, pour que Rocío ne confonde jamais un creneau juste occupe
+   (pas encore un paiement reel) avec un RDV effectivement paye. */
+.wrapper :global(.rbc-event.estado-pendiente),
+.wrapper :global(.rbc-event.estado-confirmado) {
+  background-color: rgba(105, 38, 210, 0.38);
+  background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.4) 0, rgba(255, 255, 255, 0.4) 4px, transparent 4px, transparent 9px);
+  border: 1px dashed #6926d2;
+}
+
 .wrapper :global(.rbc-toolbar button) {
   color: #0a1422;
   border-color: #d9d4c8;

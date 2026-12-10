@@ -61,16 +61,31 @@ export default async function AppointmentsPage({
 
   const { data: appointments, error } = await query
 
-  // Vue calendrier : independante du filtre statut ci-dessus, montre toujours
-  // uniquement les RDV payes (agenda confirme du praticien). Isolation par
-  // organisation deja garantie par la RLS, comme pour la requete appointments
-  // ci-dessus.
-  const { data: paidAppointments } = await supabase
+  // Vue calendrier : independante du filtre statut ci-dessus, montre tous les RDV non annules
+  // (pagado/pendiente/confirmado/en_curso) -- le praticien doit voir ses creneaux pendiente de
+  // pago ou confirmado comme occupes, pas seulement ceux deja payes. Isolation par organisation
+  // deja garantie par la RLS, comme pour la requete appointments ci-dessus.
+  const { data: calendarAppointments } = await supabase
     .from('appointments')
-    .select('id, fecha_cita, hora_cita, hora_fin, patients(nom)')
-    .eq('statut', 'pagado')
+    .select('id, fecha_cita, hora_cita, hora_fin, statut, patients(nom)')
+    .neq('statut', 'anulado')
     .order('fecha_cita', { ascending: true })
     .limit(500)
+
+  // Pas de duracion_cita_min (grille du calendrier) ni de liste de patients (popover de reservation
+  // manuelle) sans organisation resolue -- organizationId peut etre null si le profil n'a pas
+  // encore ete cree (meme garde que actosRealizadosRaw ci-dessous).
+  const { data: calendarSettings } = await supabase
+    .from('org_settings')
+    .select('duracion_cita_min, buffer_min')
+    .eq('organization_id', organizationId ?? '')
+    .maybeSingle()
+
+  const { data: allPatients } = await supabase
+    .from('patients')
+    .select('id, nom')
+    .eq('organization_id', organizationId ?? '')
+    .order('nom')
 
   // Widget compact "top 3 traitements" (voir AppointmentsView) -- meme requete que
   // analisis/page.tsx mais limitee a la fenetre choisie (periodoTop). Filtre organization_id
@@ -98,10 +113,13 @@ export default async function AppointmentsPage({
         ...a,
         patients: a.patients as { nom: string } | null,
       }))}
-      paidAppointments={(paidAppointments ?? []).map((a) => ({
+      calendarAppointments={(calendarAppointments ?? []).map((a) => ({
         ...a,
         patients: a.patients as { nom: string } | null,
       }))}
+      duracionCitaMin={calendarSettings?.duracion_cita_min ?? 30}
+      bufferMin={calendarSettings?.buffer_min ?? 0}
+      patients={allPatients ?? []}
       actosDelPeriodo={actosDelPeriodo}
       periodoTop={periodoTop}
       error={error?.message ?? null}

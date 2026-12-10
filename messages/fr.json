@@ -292,11 +292,18 @@
         "month": "Mois",
         "week": "Semaine",
         "day": "Jour",
-        "noEvents": "Aucun rendez-vous payé sur cette période.",
+        "noEvents": "Aucun rendez-vous sur cette période.",
         "paidLabel": "Payé",
+        "pendienteLabel": "En attente de paiement",
+        "confirmadoLabel": "Confirmé",
         "dragResizeHint": "Glissez pour modifier la durée",
         "toastDurationUpdated": "Durée mise à jour",
-        "toastErrorDuration": "Erreur lors de la mise à jour de la durée du rendez-vous"
+        "toastErrorDuration": "Erreur lors de la mise à jour de la durée du rendez-vous",
+        "horarioNoDisponible": "Ce créneau n'est plus disponible",
+        "buscarPacientePlaceholder": "Rechercher un patient...",
+        "ningunPacienteEncontrado": "Aucun patient trouvé — ajoutez-le d'abord depuis Patients.",
+        "toastCitaCreada": "Rendez-vous créé et message de confirmation envoyé",
+        "toastErrorCrearCita": "Impossible de créer le rendez-vous"
       }
     },
     "appointmentDetail": {

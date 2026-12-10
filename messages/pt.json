@@ -292,11 +292,18 @@
         "month": "Mês",
         "week": "Semana",
         "day": "Dia",
-        "noEvents": "Nenhuma consulta paga neste período.",
+        "noEvents": "Nenhuma consulta neste período.",
         "paidLabel": "Pago",
+        "pendienteLabel": "Pendente de pagamento",
+        "confirmadoLabel": "Confirmado",
         "dragResizeHint": "Arraste para alterar a duração",
         "toastDurationUpdated": "Duração atualizada",
-        "toastErrorDuration": "Erro ao atualizar a duração da consulta"
+        "toastErrorDuration": "Erro ao atualizar a duração da consulta",
+        "horarioNoDisponible": "Este horário não está mais disponível",
+        "buscarPacientePlaceholder": "Buscar paciente...",
+        "ningunPacienteEncontrado": "Nenhum paciente encontrado — adicione-o primeiro em Pacientes.",
+        "toastCitaCreada": "Consulta criada e mensagem de confirmação enviada",
+        "toastErrorCrearCita": "Não foi possível criar a consulta"
       }
     },
     "appointmentDetail": {

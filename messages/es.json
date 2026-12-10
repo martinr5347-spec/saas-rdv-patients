@@ -292,11 +292,18 @@
         "month": "Mes",
         "week": "Semana",
         "day": "Día",
-        "noEvents": "No hay citas pagadas en este rango.",
+        "noEvents": "No hay citas en este rango.",
         "paidLabel": "Pagado",
+        "pendienteLabel": "Pendiente de pago",
+        "confirmadoLabel": "Confirmado",
         "dragResizeHint": "Arrastra para cambiar la duración",
         "toastDurationUpdated": "Duración actualizada",
-        "toastErrorDuration": "Error al actualizar la duración de la cita"
+        "toastErrorDuration": "Error al actualizar la duración de la cita",
+        "horarioNoDisponible": "Este horario no está disponible",
+        "buscarPacientePlaceholder": "Buscar paciente...",
+        "ningunPacienteEncontrado": "Ningún paciente encontrado — agrégalo primero desde Pacientes.",
+        "toastCitaCreada": "Cita creada y mensaje de confirmación enviado",
+        "toastErrorCrearCita": "No se pudo crear la cita"
       }
     },
     "appointmentDetail": {

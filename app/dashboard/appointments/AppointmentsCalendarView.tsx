@@ -1,7 +1,8 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { Calendar, dateFnsLocalizer, Views, type View } from 'react-big-calendar'
+import { useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { Calendar, dateFnsLocalizer, Views, type View, type SlotInfo } from 'react-big-calendar'
 import { format, parse, startOfWeek, getDay } from 'date-fns'
 import { es, ptBR, fr } from 'date-fns/locale'
 import { useLocale, useTranslations } from 'next-intl'
@@ -9,11 +10,12 @@ import toast from 'react-hot-toast'
 import 'react-big-calendar/lib/css/react-big-calendar.css'
 import styles from './calendar-theme.module.css'
 
-export interface PaidAppointment {
+export interface CalendarAppointment {
   id: string
   fecha_cita: string
   hora_cita: string
   hora_fin: string | null
+  statut: string
   patients: { nom: string } | null
 }
 
@@ -22,6 +24,7 @@ interface CalendarEvent {
   title: string
   start: Date
   end: Date
+  statut: string
 }
 
 const LOCALES = { es, pt: ptBR, fr }
@@ -41,11 +44,13 @@ const PAS_ARRONDI_MINUTOS = 5
 function PoigneeRedimension({
   eventStart,
   eventEnd,
+  minutosPorGrupo,
   onPreview,
   onCommit,
 }: {
   eventStart: Date
   eventEnd: Date
+  minutosPorGrupo: number
   onPreview: (nuevoFin: Date) => void
   onCommit: (nuevoFin: Date) => void
 }) {
@@ -56,9 +61,12 @@ function PoigneeRedimension({
     const startY = e.clientY
     const duracionMsInicial = eventEnd.getTime() - eventStart.getTime()
 
+    // Un .rbc-timeslot-group represente `step * timeslots` minutes (cf. prop step={duracionCitaMin}
+    // timeslots={1} plus bas), pas forcement 1 heure -- contrairement a l'hypothese implicite d'avant
+    // l'ajout de la grille variable, ou step/timeslots valaient toujours les defauts RBC (groupe = 1h).
     const timeslotGroup = document.querySelector('.rbc-time-content .rbc-timeslot-group')
-    const pxPorHora = timeslotGroup ? timeslotGroup.getBoundingClientRect().height : 48
-    const pxPorMinuto = pxPorHora / 60
+    const pxParGroupe = timeslotGroup ? timeslotGroup.getBoundingClientRect().height : (48 * minutosPorGrupo) / 60
+    const pxPorMinuto = pxParGroupe / minutosPorGrupo
 
     const calcularNuevoFin = (clientY: number): Date => {
       const deltaMinutosBruto = (clientY - startY) / pxPorMinuto
@@ -94,14 +102,16 @@ function PoigneeRedimension({
 
 function EventBlock({
   event,
-  paidLabel,
+  statusLabel,
   view,
+  minutosPorGrupo,
   onPreview,
   onCommit,
 }: {
   event: CalendarEvent
-  paidLabel: string
+  statusLabel: string
   view: View
+  minutosPorGrupo: number
   onPreview: (eventId: string, nuevoFin: Date) => void
   onCommit: (eventId: string, nuevoFin: Date) => void
 }) {
@@ -110,12 +120,15 @@ function EventBlock({
       <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-white" />
       <span className="truncate font-medium">{event.title}</span>
       <span className="shrink-0 opacity-80">{format(event.start, 'HH:mm')}</span>
-      <span className="hidden shrink-0 opacity-80 sm:inline">· {paidLabel}</span>
-      {/* La vue mois n'a pas d'axe temporel -- le redimensionnement par glisser n'a de sens qu'en vue jour/semaine. */}
-      {view !== Views.MONTH && (
+      <span className="hidden shrink-0 opacity-80 sm:inline">· {statusLabel}</span>
+      {/* Seul un RDV deja paye peut etre redimensionne ici (hora_fin vient du webhook Calendly) --
+          un RDV pendiente/confirmado cree manuellement n'a pas encore cette donnee fiable, et la
+          vue mois n'a pas d'axe temporel. */}
+      {view !== Views.MONTH && event.statut === 'pagado' && (
         <PoigneeRedimension
           eventStart={event.start}
           eventEnd={event.end}
+          minutosPorGrupo={minutosPorGrupo}
           onPreview={(nuevoFin) => onPreview(event.id, nuevoFin)}
           onCommit={(nuevoFin) => onCommit(event.id, nuevoFin)}
         />
@@ -124,14 +137,55 @@ function EventBlock({
   )
 }
 
-export default function AppointmentsCalendarView({ appointments }: { appointments: PaidAppointment[] }) {
+// Arrondit un instant au pas de reservation reel de l'organisation (duree + buffer), compte depuis
+// minuit -- meme increment que `paso` dans lib/booking/calcularSlots.ts. Necessaire car la grille
+// visuelle (prop `step` du Calendar, cf. plus bas) peut cliquer a une resolution plus fine que les
+// creneaux reellement reservables (ex. step=30min affiche mais paso=40min si buffer_min=10).
+function redondearHoraAPaso(date: Date, pasoMin: number): string {
+  const minutosDesdeMedianoche = date.getHours() * 60 + date.getMinutes()
+  const redondeado = Math.floor(minutosDesdeMedianoche / pasoMin) * pasoMin
+  const h = Math.floor(redondeado / 60)
+  const m = redondeado % 60
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
+}
+
+interface PopoverState {
+  fecha: string
+  hora: string
+  x: number
+  y: number
+}
+
+export default function AppointmentsCalendarView({
+  appointments,
+  duracionCitaMin,
+  bufferMin,
+  patients,
+}: {
+  appointments: CalendarAppointment[]
+  duracionCitaMin: number
+  bufferMin: number
+  patients: { id: string; nom: string }[]
+}) {
   const locale = (useLocale() as 'es' | 'pt' | 'fr') ?? 'es'
   const t = useTranslations('dashboard.appointments.calendar')
+  const router = useRouter()
   const [date, setDate] = useState(new Date())
   const [view, setView] = useState<View>(Views.WEEK)
   // Surcharge locale de hora_fin par id de RDV -- apercu live pendant le glisser + update optimiste
   // apres confirmation, la prop `appointments` elle-meme ne change qu'au prochain rendu serveur.
   const [horaFinOverrides, setHoraFinOverrides] = useState<Record<string, string>>({})
+
+  // Creneaux disponibles par jour (format 'YYYY-MM-DD' -> liste 'HH:mm'), un seul appel par jour
+  // affiche -- jamais un appel par clic.
+  const [slotsPorDia, setSlotsPorDia] = useState<Record<string, string[]>>({})
+  const [popover, setPopover] = useState<PopoverState | null>(null)
+  const [busqueda, setBusqueda] = useState('')
+  const [creando, setCreando] = useState(false)
+  // Coordonnees du dernier mousedown, utilisees pour positionner le popover pres du clic --
+  // SlotInfo (RBC) n'expose pas clientX/clientY pour une simple action 'click' (seulement pour
+  // un 'select' en glisser), meme limitation deja contournee ci-dessus pour le redimensionnement.
+  const dernierClicPos = useRef({ x: 0, y: 0 })
 
   const localizer = useMemo(
     () =>
@@ -159,6 +213,7 @@ export default function AppointmentsCalendarView({ appointments }: { appointment
           title: a.patients?.nom ?? '-',
           start,
           end,
+          statut: a.statut,
         }
       }),
     [appointments, horaFinOverrides]
@@ -198,6 +253,70 @@ export default function AppointmentsCalendarView({ appointments }: { appointment
     }
   }
 
+  const handleSelectSlot = async (slotInfo: SlotInfo) => {
+    // Le clic precis sur un creneau n'a de sens qu'en vue Semaine/Jour (pas d'axe temporel en
+    // vue Mois) -- meme restriction que le redimensionnement ci-dessus.
+    if (view === Views.MONTH) return
+
+    const fecha = format(slotInfo.start, 'yyyy-MM-dd')
+
+    let slots = slotsPorDia[fecha]
+    if (!slots) {
+      try {
+        const res = await fetch(`/api/appointments/available-slots?fecha=${fecha}`)
+        const data = await res.json().catch(() => ({}))
+        slots = Array.isArray(data.slots) ? data.slots : []
+      } catch {
+        slots = []
+      }
+      setSlotsPorDia((prev) => ({ ...prev, [fecha]: slots as string[] }))
+    }
+
+    const hora = redondearHoraAPaso(slotInfo.start, duracionCitaMin + bufferMin)
+    if (!slots.includes(hora)) {
+      toast(t('horarioNoDisponible'))
+      return
+    }
+
+    setBusqueda('')
+    setPopover({ fecha, hora, x: dernierClicPos.current.x, y: dernierClicPos.current.y })
+  }
+
+  const handleCrearCita = async (patientId: string) => {
+    if (!popover || creando) return
+    setCreando(true)
+    try {
+      const res = await fetch('/api/appointments/manual', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fecha: popover.fecha, hora: popover.hora, patientId }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        toast.error(data.error ?? t('toastErrorCrearCita'))
+      } else {
+        toast.success(t('toastCitaCreada'))
+        // Le creneau vient d'etre pris -- invalide le cache du jour pour que le prochain clic
+        // sur ce jour recharge les creneaux a jour.
+        setSlotsPorDia((prev) => {
+          const next = { ...prev }
+          delete next[popover.fecha]
+          return next
+        })
+        router.refresh()
+      }
+    } finally {
+      setCreando(false)
+      setPopover(null)
+    }
+  }
+
+  const pacientesFiltrados = useMemo(() => {
+    const q = busqueda.trim().toLowerCase()
+    if (!q) return patients
+    return patients.filter((p) => p.nom.toLowerCase().includes(q))
+  }, [patients, busqueda])
+
   const messages = {
     today: t('today'),
     previous: t('previous'),
@@ -208,8 +327,20 @@ export default function AppointmentsCalendarView({ appointments }: { appointment
     noEventsInRange: t('noEvents'),
   }
 
+  const statusLabel = (statut: string) => {
+    if (statut === 'pendiente') return t('pendienteLabel')
+    if (statut === 'confirmado') return t('confirmadoLabel')
+    return t('paidLabel')
+  }
+
   return (
-    <div className={styles.wrapper} style={{ height: 650 }}>
+    <div
+      className={styles.wrapper}
+      style={{ height: 650, position: 'relative' }}
+      onMouseDownCapture={(e) => {
+        dernierClicPos.current = { x: e.clientX, y: e.clientY }
+      }}
+    >
       <Calendar
         localizer={localizer}
         events={events}
@@ -220,18 +351,64 @@ export default function AppointmentsCalendarView({ appointments }: { appointment
         onView={setView}
         views={[Views.MONTH, Views.WEEK, Views.DAY] as View[]}
         messages={messages}
+        step={duracionCitaMin}
+        timeslots={1}
+        selectable
+        onSelectSlot={handleSelectSlot}
+        eventPropGetter={(event) => ({
+          className: (event as CalendarEvent).statut === 'pagado' ? undefined : `estado-${(event as CalendarEvent).statut}`,
+        })}
         components={{
           event: (props) => (
             <EventBlock
               event={props.event as CalendarEvent}
-              paidLabel={t('paidLabel')}
+              statusLabel={statusLabel((props.event as CalendarEvent).statut)}
               view={view}
+              minutosPorGrupo={duracionCitaMin}
               onPreview={handlePreview}
               onCommit={handleCommit}
             />
           ),
         }}
       />
+
+      {popover && (
+        <div
+          className="fixed z-50 w-64 rounded-lg border border-gray-200 bg-white p-3 shadow-lg"
+          style={{ left: Math.min(popover.x, window.innerWidth - 272), top: Math.min(popover.y, window.innerHeight - 280) }}
+        >
+          <div className="mb-2 flex items-center justify-between">
+            <p className="text-xs font-medium text-gray-500">
+              {popover.fecha} · {popover.hora}
+            </p>
+            <button type="button" onClick={() => setPopover(null)} className="text-xs text-gray-400 hover:text-gray-600">
+              ✕
+            </button>
+          </div>
+          <input
+            type="text"
+            autoFocus
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+            placeholder={t('buscarPacientePlaceholder')}
+            className="mb-2 w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400"
+          />
+          <div className="max-h-48 overflow-y-auto">
+            {pacientesFiltrados.length === 0 && <p className="px-1 py-2 text-xs text-gray-500">{t('ningunPacienteEncontrado')}</p>}
+            {pacientesFiltrados.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                disabled={creando}
+                onClick={() => handleCrearCita(p.id)}
+                className="block w-full truncate rounded-md px-2 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+              >
+                {p.nom}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

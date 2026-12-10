@@ -8,7 +8,7 @@ import Card from '@/components/ui/Card'
 import Badge from '@/components/ui/Badge'
 import { TableContainer, Table, TableHeader, TableBody, TableRow, TableCell } from '@/components/ui/Table'
 import PageTour from '@/components/onboarding/PageTour'
-import AppointmentsCalendarView, { type PaidAppointment } from './AppointmentsCalendarView'
+import AppointmentsCalendarView, { type CalendarAppointment } from './AppointmentsCalendarView'
 import { computeParetoInsight, type ActoRealizadoRow } from '@/lib/analytics/pareto'
 
 const STATUS_BADGE = {
@@ -145,7 +145,10 @@ function TopTratamientosCard({
 
 export default function AppointmentsView({
   appointments,
-  paidAppointments,
+  calendarAppointments,
+  duracionCitaMin,
+  bufferMin,
+  patients,
   actosDelPeriodo,
   periodoTop,
   error,
@@ -154,7 +157,10 @@ export default function AppointmentsView({
   jusquau,
 }: {
   appointments: AppointmentRow[]
-  paidAppointments: PaidAppointment[]
+  calendarAppointments: CalendarAppointment[]
+  duracionCitaMin: number
+  bufferMin: number
+  patients: { id: string; nom: string }[]
   actosDelPeriodo: ActoRealizadoRow[]
   periodoTop: PeriodoTop
   error: string | null
@@ -205,7 +211,12 @@ export default function AppointmentsView({
 
       {view === 'calendar' ? (
         <Card>
-          <AppointmentsCalendarView appointments={paidAppointments} />
+          <AppointmentsCalendarView
+            appointments={calendarAppointments}
+            duracionCitaMin={duracionCitaMin}
+            bufferMin={bufferMin}
+            patients={patients}
+          />
         </Card>
       ) : (
         <>

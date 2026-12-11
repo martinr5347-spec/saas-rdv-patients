@@ -180,7 +180,7 @@
       "configuracion": {
         "perfil": "Tu foto, nombre, especialidad, Instagram y la plantilla de tus recetas.",
         "facturacion": "Tus plazos de pago, el depósito y costo total por defecto, y tu moneda.",
-        "integraciones": "Tu dirección, tu token de MercadoPago, tu webhook y el enlace de reseñas de Google.",
+        "integraciones": "Tu dirección, tu token de MercadoPago, tu clave secreta de webhook (con una guía paso a paso si la necesitas) y el enlace de reseñas de Google.",
         "canales": "Activa o desactiva el envío de mensajes automáticos por email y WhatsApp.",
         "plantillas": "Elige el tono (estándar o cálido) de cada mensaje automático, según el tipo de notificación.",
         "seguridadNotas": "El código de 4 dígitos que protege las notas clínicas de tus pacientes.",
@@ -705,6 +705,9 @@
       "clinicAddressPlaceholder": "Av. Brasil 2730, Pueblo Libre, Lima",
       "mpToken": "Token de MercadoPago",
       "mpDevPanelLink": "Recuperar mi token en {domain}",
+      "mpGuideButton": "Ver guía paso a paso",
+      "mpGuideModalTitle": "Cómo obtener tu Token y tu Clave secreta",
+      "mpGuideCloseLabel": "Cerrar la guía",
       "googleReviewSectionTitle": "Solicitud de reseña en Google",
       "googleReviewLinkLabel": "Enlace de tu página de reseñas de Google",
       "googleReviewLinkInfo": "Enlace directo donde el paciente puede dejar su reseña (desde Google Business Profile: “Pedir reseñas” → copiar enlace).",

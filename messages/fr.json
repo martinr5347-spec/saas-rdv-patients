@@ -180,7 +180,7 @@
       "configuracion": {
         "perfil": "Votre photo, nom, spécialité, Instagram et le modèle de vos ordonnances.",
         "facturacion": "Vos délais de paiement, l'acompte et le coût total par défaut, et votre devise.",
-        "integraciones": "Votre adresse, votre token MercadoPago, votre webhook et le lien des avis Google.",
+        "integraciones": "Votre adresse, votre token MercadoPago, votre clé secrète de webhook (avec un guide pas à pas si besoin) et le lien des avis Google.",
         "canales": "Activez ou désactivez l'envoi de messages automatiques par email et WhatsApp.",
         "plantillas": "Choisissez le ton (standard ou chaleureux) de chaque message automatique, selon le type de notification.",
         "seguridadNotas": "Le code à 4 chiffres qui protège les notes cliniques de vos patients.",
@@ -705,6 +705,9 @@
       "clinicAddressPlaceholder": "Av. Brasil 2730, Pueblo Libre, Lima",
       "mpToken": "Token MercadoPago",
       "mpDevPanelLink": "Récupérer mon token sur {domain}",
+      "mpGuideButton": "Voir le guide pas à pas",
+      "mpGuideModalTitle": "Comment obtenir ton token et ta clé secrète",
+      "mpGuideCloseLabel": "Fermer le guide",
       "googleReviewSectionTitle": "Demande d'avis Google",
       "googleReviewLinkLabel": "Lien de ta page d'avis Google",
       "googleReviewLinkInfo": "Lien direct où le patient peut laisser son avis (depuis Google Business Profile : « Demander des avis » → copier le lien).",

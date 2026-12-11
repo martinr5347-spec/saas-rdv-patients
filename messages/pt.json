@@ -180,7 +180,7 @@
       "configuracion": {
         "perfil": "Sua foto, nome, especialidade, Instagram e o modelo das suas receitas.",
         "facturacion": "Seus prazos de pagamento, o depósito e custo total padrão, e sua moeda.",
-        "integraciones": "Seu endereço, seu token do MercadoPago, seu webhook e o link de avaliações do Google.",
+        "integraciones": "Seu endereço, seu token do MercadoPago, sua chave secreta de webhook (com um guia passo a passo se precisar) e o link de avaliações do Google.",
         "canales": "Ative ou desative o envio de mensagens automáticas por email e WhatsApp.",
         "plantillas": "Escolha o tom (padrão ou caloroso) de cada mensagem automática, conforme o tipo de notificação.",
         "seguridadNotas": "O código de 4 dígitos que protege as notas clínicas dos seus pacientes.",
@@ -705,6 +705,9 @@
       "clinicAddressPlaceholder": "Av. Brasil 2730, Pueblo Libre, Lima",
       "mpToken": "Token do MercadoPago",
       "mpDevPanelLink": "Recuperar meu token em {domain}",
+      "mpGuideButton": "Ver guia passo a passo",
+      "mpGuideModalTitle": "Como obter seu token e sua chave secreta",
+      "mpGuideCloseLabel": "Fechar o guia",
       "googleReviewSectionTitle": "Pedido de avaliação no Google",
       "googleReviewLinkLabel": "Link da sua página de avaliações do Google",
       "googleReviewLinkInfo": "Link direto onde o paciente pode deixar sua avaliação (no Google Business Profile: “Pedir avaliações” → copiar link).",

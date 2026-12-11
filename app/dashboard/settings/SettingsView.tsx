@@ -21,6 +21,7 @@ import {
 import { getMercadoPagoDevPanelUrl } from '@/lib/payments/mercadopagoDomains'
 import { PAISES_LATAM } from '@/lib/constants/paisesLatam'
 import { WarningIcon } from '@/components/layout/icons'
+import MercadoPagoGuideModal from './MercadoPagoGuideModal'
 
 const NOTIFICATION_TYPES: NotificationType[] = ['confirmation', 'aviso', 'pago', 'anulacion', 'recordatorio', 'reprogramacion']
 const CURRENCIES = ['PEN', 'BRL', 'MXN', 'COP', 'CLP', 'ARS', 'UYU', 'BOB', 'PYG', 'USD'] as const
@@ -754,6 +755,7 @@ export default function SettingsView({
   // Controle (pas defaultValue) : le toggle solicitud_resena_activa ci-dessous doit apparaitre/
   // disparaitre en reagissant a la frappe, sans attendre un submit.
   const [googleReviewLinkDraft, setGoogleReviewLinkDraft] = useState(settings?.google_review_link ?? '')
+  const [showMpGuide, setShowMpGuide] = useState(false)
 
   const handleFile = (file: File | undefined) => {
     if (file && file.type.startsWith('image/')) {
@@ -1030,7 +1032,16 @@ export default function SettingsView({
 
       <form action={updateIntegracionesAction}>
         <Card data-tour="config-integraciones">
-          <h2 className="text-sm font-semibold text-gray-800 mb-4">{t('groupIntegrations')}</h2>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold text-gray-800">{t('groupIntegrations')}</h2>
+            <button
+              type="button"
+              onClick={() => setShowMpGuide(true)}
+              className="shrink-0 text-xs font-medium text-[#6926D2] hover:underline"
+            >
+              {t('mpGuideButton')}
+            </button>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700">{t('clinicAddress')}</label>
@@ -1233,6 +1244,8 @@ export default function SettingsView({
       />
 
       <TarifasActosCard actos={actos} updateActosCatalogoAction={updateActosCatalogoAction} />
+
+      {showMpGuide && <MercadoPagoGuideModal pays={organizationPays} onClose={() => setShowMpGuide(false)} />}
     </div>
   )
 }

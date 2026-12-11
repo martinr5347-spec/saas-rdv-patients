@@ -3,6 +3,8 @@
 import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 
+const paidSignupsOpen = process.env.NEXT_PUBLIC_PAID_SIGNUPS_OPEN === 'true'
+
 function ExpiredNotice() {
   const searchParams = useSearchParams()
   if (searchParams.get('expired') !== '1') return null
@@ -96,13 +98,19 @@ export default function SubscribePage() {
               <h2 className="text-lg font-semibold">Fondateur — 49,99€/mois</h2>
               <p className="text-sm text-gray-600">Premiers 10 clients — prix bloqué à vie.</p>
             </div>
-            <button
-              onClick={handleStripe}
-              disabled={loadingStripe}
-              className="mt-auto w-full rounded-md bg-blue-600 px-4 py-2 text-white font-medium hover:bg-blue-700 disabled:opacity-50"
-            >
-              {loadingStripe ? 'Chargement...' : 'Payer avec Stripe'}
-            </button>
+            {paidSignupsOpen ? (
+              <button
+                onClick={handleStripe}
+                disabled={loadingStripe}
+                className="mt-auto w-full rounded-md bg-blue-600 px-4 py-2 text-white font-medium hover:bg-blue-700 disabled:opacity-50"
+              >
+                {loadingStripe ? 'Chargement...' : 'Payer avec Stripe'}
+              </button>
+            ) : (
+              <div className="mt-auto w-full rounded-md border border-gray-300 bg-gray-50 px-4 py-2 text-center text-sm text-gray-500">
+                Próximamente disponible
+              </div>
+            )}
           </div>
         </div>
       </div>

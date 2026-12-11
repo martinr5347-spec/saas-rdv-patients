@@ -303,7 +303,9 @@
         "buscarPacientePlaceholder": "Rechercher un patient...",
         "ningunPacienteEncontrado": "Aucun patient trouvé — ajoutez-le d'abord depuis Patients.",
         "toastCitaCreada": "Rendez-vous créé et message de confirmation envoyé",
-        "toastErrorCrearCita": "Impossible de créer le rendez-vous"
+        "toastErrorCrearCita": "Impossible de créer le rendez-vous",
+        "montoAcompteLabel": "Montant de l'acompte",
+        "toastMontoInvalido": "Entrez un montant valide"
       }
     },
     "appointmentDetail": {

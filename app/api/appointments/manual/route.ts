@@ -111,7 +111,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Este horario acaba de ser reservado, elige otro.' }, { status: 409 })
   }
 
-  const montoAcompte = Number(settings.monto_acompte) || 0
+  // Montant personnalise pour CE RDV (champ du popover) -- jamais ecrit dans org_settings, juste
+  // utilise localement ici. Repli sur le reglage global si absent/invalide (compatibilite si cette
+  // route est appelee sans ce champ, et defense en profondeur contre un client malveillant).
+  const montoAcompteBody = typeof body.montoAcompte === 'number' ? body.montoAcompte : Number(body.montoAcompte)
+  const montoAcompte =
+    Number.isFinite(montoAcompteBody) && montoAcompteBody >= 0 ? montoAcompteBody : Number(settings.monto_acompte) || 0
   const statutInicial = montoAcompte > 0 ? 'pendiente' : 'confirmado'
   const externalRef = crypto.randomUUID()
 

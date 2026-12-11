@@ -149,6 +149,8 @@ export default function AppointmentsView({
   duracionCitaMin,
   bufferMin,
   patients,
+  montoAcompteDefault,
+  monnaie,
   actosDelPeriodo,
   periodoTop,
   error,
@@ -161,6 +163,8 @@ export default function AppointmentsView({
   duracionCitaMin: number
   bufferMin: number
   patients: { id: string; nom: string }[]
+  montoAcompteDefault: number
+  monnaie: string
   actosDelPeriodo: ActoRealizadoRow[]
   periodoTop: PeriodoTop
   error: string | null
@@ -216,6 +220,8 @@ export default function AppointmentsView({
             duracionCitaMin={duracionCitaMin}
             bufferMin={bufferMin}
             patients={patients}
+            montoAcompteDefault={montoAcompteDefault}
+            monnaie={monnaie}
           />
         </Card>
       ) : (

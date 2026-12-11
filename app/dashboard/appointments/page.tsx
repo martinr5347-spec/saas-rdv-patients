@@ -77,7 +77,7 @@ export default async function AppointmentsPage({
   // encore ete cree (meme garde que actosRealizadosRaw ci-dessous).
   const { data: calendarSettings } = await supabase
     .from('org_settings')
-    .select('duracion_cita_min, buffer_min')
+    .select('duracion_cita_min, buffer_min, monto_acompte, monnaie')
     .eq('organization_id', organizationId ?? '')
     .maybeSingle()
 
@@ -120,6 +120,8 @@ export default async function AppointmentsPage({
       duracionCitaMin={calendarSettings?.duracion_cita_min ?? 30}
       bufferMin={calendarSettings?.buffer_min ?? 0}
       patients={allPatients ?? []}
+      montoAcompteDefault={Number(calendarSettings?.monto_acompte) || 0}
+      monnaie={calendarSettings?.monnaie ?? 'PEN'}
       actosDelPeriodo={actosDelPeriodo}
       periodoTop={periodoTop}
       error={error?.message ?? null}

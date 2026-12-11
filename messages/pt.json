@@ -303,7 +303,9 @@
         "buscarPacientePlaceholder": "Buscar paciente...",
         "ningunPacienteEncontrado": "Nenhum paciente encontrado — adicione-o primeiro em Pacientes.",
         "toastCitaCreada": "Consulta criada e mensagem de confirmação enviada",
-        "toastErrorCrearCita": "Não foi possível criar a consulta"
+        "toastErrorCrearCita": "Não foi possível criar a consulta",
+        "montoAcompteLabel": "Valor do sinal",
+        "toastMontoInvalido": "Insira um valor válido"
       }
     },
     "appointmentDetail": {

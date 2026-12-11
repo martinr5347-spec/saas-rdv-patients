@@ -303,7 +303,9 @@
         "buscarPacientePlaceholder": "Buscar paciente...",
         "ningunPacienteEncontrado": "Ningún paciente encontrado — agrégalo primero desde Pacientes.",
         "toastCitaCreada": "Cita creada y mensaje de confirmación enviado",
-        "toastErrorCrearCita": "No se pudo crear la cita"
+        "toastErrorCrearCita": "No se pudo crear la cita",
+        "montoAcompteLabel": "Monto del adelanto",
+        "toastMontoInvalido": "Ingresa un monto válido"
       }
     },
     "appointmentDetail": {

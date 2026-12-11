@@ -161,11 +161,15 @@ export default function AppointmentsCalendarView({
   duracionCitaMin,
   bufferMin,
   patients,
+  montoAcompteDefault,
+  monnaie,
 }: {
   appointments: CalendarAppointment[]
   duracionCitaMin: number
   bufferMin: number
   patients: { id: string; nom: string }[]
+  montoAcompteDefault: number
+  monnaie: string
 }) {
   const locale = (useLocale() as 'es' | 'pt' | 'fr') ?? 'es'
   const t = useTranslations('dashboard.appointments.calendar')
@@ -181,6 +185,7 @@ export default function AppointmentsCalendarView({
   const [slotsPorDia, setSlotsPorDia] = useState<Record<string, string[]>>({})
   const [popover, setPopover] = useState<PopoverState | null>(null)
   const [busqueda, setBusqueda] = useState('')
+  const [montoAcompteInput, setMontoAcompteInput] = useState('')
   const [creando, setCreando] = useState(false)
   // Coordonnees du dernier mousedown, utilisees pour positionner le popover pres du clic --
   // SlotInfo (RBC) n'expose pas clientX/clientY pour une simple action 'click' (seulement pour
@@ -279,17 +284,29 @@ export default function AppointmentsCalendarView({
     }
 
     setBusqueda('')
+    setMontoAcompteInput(String(montoAcompteDefault))
     setPopover({ fecha, hora, x: dernierClicPos.current.x, y: dernierClicPos.current.y })
   }
 
   const handleCrearCita = async (patientId: string) => {
     if (!popover || creando) return
+
+    // Number('') vaut 0, pas NaN -- un champ vide serait donc accepte comme "0" silencieusement
+    // sans ce garde explicite, alors qu'un champ vide doit etre rejete (contrairement a "0" tape
+    // explicitement, qui reste une valeur valide pour un acte gratuit/offert).
+    const montoAcompteTrim = montoAcompteInput.trim()
+    const montoAcompte = montoAcompteTrim === '' ? NaN : Number(montoAcompteTrim)
+    if (!Number.isFinite(montoAcompte) || montoAcompte < 0) {
+      toast.error(t('toastMontoInvalido'))
+      return
+    }
+
     setCreando(true)
     try {
       const res = await fetch('/api/appointments/manual', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fecha: popover.fecha, hora: popover.hora, patientId }),
+        body: JSON.stringify({ fecha: popover.fecha, hora: popover.hora, patientId, montoAcompte }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
@@ -384,6 +401,19 @@ export default function AppointmentsCalendarView({
             <button type="button" onClick={() => setPopover(null)} className="text-xs text-gray-400 hover:text-gray-600">
               ✕
             </button>
+          </div>
+          <div className="mb-2">
+            <label className="mb-1 block text-xs font-medium text-gray-500">
+              {t('montoAcompteLabel')} ({monnaie})
+            </label>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={montoAcompteInput}
+              onChange={(e) => setMontoAcompteInput(e.target.value)}
+              className="w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm focus:border-brand-400 focus:outline-none focus:ring-1 focus:ring-brand-400"
+            />
           </div>
           <input
             type="text"

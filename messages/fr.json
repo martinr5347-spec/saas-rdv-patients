@@ -630,6 +630,8 @@
       "notasAdicionalesPlaceholder": "Indications générales, recommandations...",
       "sinPrescripcionesRegistradas": "Aucune prescription enregistrée pour l'instant.",
       "descargarLabel": "Télécharger",
+      "avisoFirmaManuscrita": "Ce document doit être imprimé et signé/tamponné à la main avant d'être remis au patient. Conformément à la Directiva 323-MINSA/DIGEMID-2022, il n'a aucune valeur légale d'ordonnance sans la signature manuscrite — ne l'envoie pas non signé par WhatsApp ou email.",
+      "avisoFirmaManuscritaCorta": "Rappel : valide uniquement avec signature et tampon manuscrits.",
       "toastPrescripcionGuardada": "Prescription enregistrée",
       "toastErrorGuardarPrescripcion": "Erreur lors de l'enregistrement de la prescription",
       "toastMedicamentoRequerido": "Ajoute au moins un médicament avec un nom",

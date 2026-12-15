@@ -630,6 +630,8 @@
       "notasAdicionalesPlaceholder": "Indicaciones generales, recomendaciones...",
       "sinPrescripcionesRegistradas": "Sin prescripciones registradas todavía.",
       "descargarLabel": "Descargar",
+      "avisoFirmaManuscrita": "Este documento debe imprimirse y firmarse/sellarse a mano antes de entregarlo al paciente. Conforme a la Directiva 323-MINSA/DIGEMID-2022, no tiene validez legal como receta sin la firma manuscrita — no lo envíes sin firmar por WhatsApp o email.",
+      "avisoFirmaManuscritaCorta": "Recuerda: válido solo con firma y sello manuscritos.",
       "toastPrescripcionGuardada": "Prescripción guardada",
       "toastErrorGuardarPrescripcion": "Error al guardar la prescripción",
       "toastMedicamentoRequerido": "Agrega al menos un medicamento con nombre",

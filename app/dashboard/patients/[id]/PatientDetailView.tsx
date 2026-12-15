@@ -2923,6 +2923,11 @@ function PrescripcionesCard({
             />
           </div>
 
+          <div className="mb-3 flex items-start gap-2 rounded-lg border border-warning-200 bg-warning-50 px-3 py-2.5 text-xs text-warning-700">
+            <WarningIcon className="mt-0.5 h-4 w-4 flex-shrink-0" />
+            <p>{t('avisoFirmaManuscrita')}</p>
+          </div>
+
           <div data-tour="paciente-prescripcion-acciones" className="flex gap-2">
             <button
               type="button"
@@ -2978,6 +2983,7 @@ function PrescripcionesCard({
                   href={`/api/patients/${patientId}/prescripciones/${p.id}/download`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  title={t('avisoFirmaManuscritaCorta')}
                   className="text-sm font-medium text-[#6926D2] hover:underline"
                 >
                   {t('descargarLabel')}

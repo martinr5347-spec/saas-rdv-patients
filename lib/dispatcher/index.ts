@@ -274,16 +274,19 @@ export async function dispatch(job: NotificationJob) {
 
   for (const canal of channels) {
     if (!isRepeatable) {
-      const { data: alreadySent } = await supabase
+      // Toute ligne existante (statut 'sent' OU 'failed') compte comme "deja tente" -- un echec
+      // definitif (donnee ou config manquante) ne doit jamais etre retente indefiniment par le
+      // cron, contrairement a un ancien check qui ne couvrait que 'sent' (bug reel : alerte admin
+      // quotidienne sans fin pour le meme RDV, cf. prompt dispatcher-retry-infini-echec).
+      const { data: alreadyAttempted } = await supabase
         .from('notifications')
         .select('id')
         .eq('appointment_id', job.appointmentId)
         .eq('canal', canal)
         .eq('type', job.type)
-        .eq('statut', 'sent')
         .maybeSingle()
 
-      if (alreadySent) continue
+      if (alreadyAttempted) continue
     }
 
     const langue = typedAppt.organizations?.langue ?? 'es'
@@ -374,10 +377,10 @@ export async function dispatch(job: NotificationJob) {
     // Toujours upsert, meme hors isRepeatable : un premier essai 'failed' laisse une ligne en
     // base (appointment_id,canal,type) -- un .insert() sur la relance violerait la contrainte
     // unique et echouerait silencieusement (resultat ignore), laissant la ligne bloquee a
-    // 'failed' pour toujours meme si l'envoi reussit ensuite, et risquant un renvoi reel a
-    // chaque passage de cron tant que la ligne n'est jamais mise a jour. Le garde-fou
-    // alreadySent ci-dessus (ignore uniquement pour isRepeatable) empeche deja toute reecriture
-    // d'une ligne 'sent' existante -- upsert est donc strictement sans risque ici.
+    // 'failed' pour toujours meme si l'envoi reussit ensuite. En pratique ce code n'est plus
+    // jamais atteint une seconde fois pour un (appointment_id,canal,type) donne hors isRepeatable :
+    // le garde-fou alreadyAttempted ci-dessus arrete deja la boucle des qu'une ligne existe, qu'elle
+    // soit 'sent' ou 'failed' -- upsert reste neanmoins le choix sur, pas une necessite active.
     await supabase.from('notifications').upsert(resultRow, { onConflict: 'appointment_id,canal,type' })
   }
 }

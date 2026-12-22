@@ -12,5 +12,6 @@ export const MERCADOPAGO_DOMAINS: Record<string, string> = {
 
 export function getMercadoPagoDevPanelUrl(pays: string): string {
   const domain = MERCADOPAGO_DOMAINS[pays] ?? MERCADOPAGO_DOMAINS.PE
-  return `https://www.${domain}/developers/panel`
+  const langue = pays === 'BR' ? 'pt' : 'es'
+  return `https://www.${domain}/developers/${langue}`
 }

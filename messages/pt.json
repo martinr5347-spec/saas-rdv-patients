@@ -741,6 +741,7 @@
       "mpWebhookSecret": "Chave secreta do webhook MercadoPago",
       "mpWebhookSecretDevPanelLink": "Recuperar meu token e minha chave secreta em {domain}",
       "mpWebhookSecretInfo": "No seu painel MercadoPago: Tus integraciones → sua aplicação → Webhooks → copie a \"Clave secreta\" (assinatura). Permite verificar que os avisos de pagamento vêm realmente do MercadoPago. Opcional, mas recomendado.",
+      "mpWebhookSecretRequiresTokenFirst": "Primeiro configure o Token do MercadoPago (acima) — a chave secreta é gerada no mesmo aplicativo de produção, logo após ativar o token.",
       "mpWebhookSecretConnected": "Configurada · termina em ••••{last4}",
       "mpWebhookSecretPlaceholder": "Colar a chave secreta",
       "mpWebhookSecretSaved": "Chave secreta salva",

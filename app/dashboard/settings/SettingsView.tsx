@@ -301,11 +301,13 @@ function MercadoPagoTokenField({
 // reception d'une vraie notification, donc pas de toast "Conectado como X" ici, juste une
 // confirmation d'enregistrement.
 function MercadoPagoWebhookSecretField({
+  mpTokenConfigured,
   mpWebhookSecretConfigured,
   mpWebhookSecretLast4,
   pays,
   updateMpWebhookSecretAction,
 }: {
+  mpTokenConfigured: boolean
   mpWebhookSecretConfigured: boolean
   mpWebhookSecretLast4: string | null
   pays: string | null
@@ -343,6 +345,11 @@ function MercadoPagoWebhookSecretField({
           {t('mpWebhookSecret')}
           <InfoTooltip text={t('mpWebhookSecretInfo')} />
         </label>
+        {!mpTokenConfigured && (
+          <div className="mt-1.5 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-xs text-orange-800">
+            {t('mpWebhookSecretRequiresTokenFirst')}
+          </div>
+        )}
         <div className="mt-1 flex items-center gap-3">
           <span className="text-sm text-gray-600">{t('mpWebhookSecretConnected', { last4: last4 ?? '' })}</span>
           <button
@@ -363,6 +370,11 @@ function MercadoPagoWebhookSecretField({
         {t('mpWebhookSecret')}
         <InfoTooltip text={t('mpWebhookSecretInfo')} />
       </label>
+      {!mpTokenConfigured && (
+        <div className="mt-1.5 rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-xs text-orange-800">
+          {t('mpWebhookSecretRequiresTokenFirst')}
+        </div>
+      )}
       <a
         href={devPanelUrl}
         target="_blank"
@@ -1057,6 +1069,7 @@ export default function SettingsView({
             </div>
             <div>
               <MercadoPagoWebhookSecretField
+                mpTokenConfigured={mpTokenConfigured}
                 mpWebhookSecretConfigured={mpWebhookSecretConfigured}
                 mpWebhookSecretLast4={mpWebhookSecretLast4}
                 pays={organizationPays}

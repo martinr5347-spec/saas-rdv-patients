@@ -9,7 +9,8 @@ import { getMercadoPagoDevPanelUrl } from '@/lib/payments/mercadopagoDomains'
 // ?external_ref=..., cf. app/api/webhooks/mercadopago/route.ts).
 const WEBHOOK_PANEL_URL = 'https://www.nucleo.clinic/api/webhooks/mercadopago'
 
-const GUIDE_VIDEO_URL = process.env.NEXT_PUBLIC_MERCADOPAGO_GUIDE_VIDEO_URL
+const TOKEN_VIDEO_URL = process.env.NEXT_PUBLIC_MERCADOPAGO_GUIDE_VIDEO_TOKEN_URL
+const WEBHOOK_VIDEO_URL = process.env.NEXT_PUBLIC_MERCADOPAGO_GUIDE_VIDEO_WEBHOOK_URL
 
 export default function MercadoPagoGuideModal({ pays, onClose }: { pays: string | null; onClose: () => void }) {
   const t = useTranslations('dashboard.settings')
@@ -43,17 +44,6 @@ export default function MercadoPagoGuideModal({ pays, onClose }: { pays: string 
         </div>
 
         <div className="space-y-4 p-6 text-sm text-gray-700">
-          {GUIDE_VIDEO_URL && (
-            <div className="aspect-video w-full overflow-hidden rounded-xl border border-gray-200">
-              <iframe
-                src={GUIDE_VIDEO_URL}
-                className="h-full w-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-            </div>
-          )}
-
           <h3 className="text-base font-semibold text-gray-800">
             Cómo obtener tu Token y tu Clave secreta de MercadoPago
           </h3>
@@ -87,6 +77,16 @@ export default function MercadoPagoGuideModal({ pays, onClose }: { pays: string 
               Abre la aplicación, ve a &quot;Credenciales de producción&quot; y copia el &quot;Access
               Token&quot; → pégalo en el campo &quot;Token de MercadoPago&quot; de Núcleo.
             </li>
+            {TOKEN_VIDEO_URL && (
+              <div className="aspect-video w-full overflow-hidden rounded-xl border border-gray-200">
+                <iframe
+                  src={TOKEN_VIDEO_URL}
+                  className="h-full w-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+            )}
             <li>
               En la misma aplicación, ve a &quot;Webhooks&quot; → &quot;Configurar notificaciones&quot;.
               Verifica que estás en la pestaña &quot;Modo productivo&quot; (no &quot;Modo de prueba&quot;). Si
@@ -104,6 +104,16 @@ export default function MercadoPagoGuideModal({ pays, onClose }: { pays: string 
               Pega esa clave en el campo &quot;Clave secreta del webhook de MercadoPago&quot; de Núcleo, y
               guarda cada campo por separado.
             </li>
+            {WEBHOOK_VIDEO_URL && (
+              <div className="aspect-video w-full overflow-hidden rounded-xl border border-gray-200">
+                <iframe
+                  src={WEBHOOK_VIDEO_URL}
+                  className="h-full w-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+            )}
             <li>
               Haz una reserva de prueba (o pide a alguien de confianza que reserve) para confirmar que la
               cita pasa automáticamente a &quot;Pagado&quot;.

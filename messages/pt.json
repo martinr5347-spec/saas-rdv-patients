@@ -823,6 +823,7 @@
       "title": "Disponibilidade",
       "comingSoonNote": "Em breve: reserva nativa no Núcleo. Configure seus horários desde já — o Calendly continua funcionando normalmente enquanto isso.",
       "bookingLinkLabel": "Seu link de agendamento",
+      "bookingLinkInfo": "Sugerimos este link a partir do nome do seu consultório. Você pode trocá-lo pelo que preferir antes de salvar — ele precisa ser único.",
       "slugPlaceholder": "dr-martinez",
       "save": "Salvar",
       "addFranja": "+ Adicionar horário",

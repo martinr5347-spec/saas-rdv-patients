@@ -823,6 +823,7 @@
       "title": "Disponibilité",
       "comingSoonNote": "Bientôt disponible : réservation native sur Núcleo. Configurez dès maintenant vos horaires — Calendly continue de fonctionner normalement entre-temps.",
       "bookingLinkLabel": "Votre lien de réservation",
+      "bookingLinkInfo": "Nous te proposons ce lien à partir du nom de ton cabinet. Tu peux le remplacer par celui que tu préfères avant d'enregistrer — il doit être unique.",
       "slugPlaceholder": "dr-martin",
       "save": "Enregistrer",
       "addFranja": "+ Ajouter un créneau",

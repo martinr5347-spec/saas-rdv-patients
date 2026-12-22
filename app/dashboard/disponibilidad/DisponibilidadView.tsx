@@ -130,6 +130,7 @@ function formatFecha(fecha: string, intlLocale: string): string {
 
 export default function DisponibilidadView({
   organizationSlug,
+  suggestedSlug,
   availability,
   blockedDates,
   availabilityOverrides,
@@ -145,6 +146,7 @@ export default function DisponibilidadView({
   removeAvailabilityOverrideAction,
 }: {
   organizationSlug: string | null
+  suggestedSlug: string | null
   availability: AvailabilityRow[]
   blockedDates: BlockedDateRow[]
   availabilityOverrides: OverrideRow[]
@@ -193,7 +195,7 @@ export default function DisponibilidadView({
   const [anticipacionMax, setAnticipacionMax] = useState(anticipacionMaxDias)
   const [loading, setLoading] = useState(false)
 
-  const [slugDraft, setSlugDraft] = useState(organizationSlug ?? '')
+  const [slugDraft, setSlugDraft] = useState(organizationSlug ?? suggestedSlug ?? '')
   const [slugLoading, setSlugLoading] = useState(false)
 
   const [nuevaFecha, setNuevaFecha] = useState('')
@@ -359,7 +361,10 @@ export default function DisponibilidadView({
 
       {/* Enlace público */}
       <div data-tour="disponibilidad-enlace" className="mb-5">
-        <label className="mb-1 block text-xs font-medium text-gray-600">{t('bookingLinkLabel')}</label>
+        <label className="mb-1 flex items-center gap-1 text-xs font-medium text-gray-600">
+          {t('bookingLinkLabel')}
+          <InfoTooltip text={t('bookingLinkInfo')} />
+        </label>
         <div className="flex gap-2">
           <span className="flex items-center rounded-l-xl border border-r-0 border-gray-200 bg-gray-50 px-3 text-sm text-gray-400">
             nucleo.clinic/reservar/

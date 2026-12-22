@@ -2,16 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
-
-function slugify(texto: string): string {
-  return texto
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '') // retire les accents
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60)
-}
+import { slugify } from '@/lib/utils/slugify'
 
 // Doit matcher la limite cote client (DisponibilidadView.tsx) -- jamais se fier au seul controle
 // client, qu'il s'agisse de la limite elle-meme ou du chevauchement verifie plus bas.

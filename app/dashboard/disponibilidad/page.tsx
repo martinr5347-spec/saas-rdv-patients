@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { slugify } from '@/lib/utils/slugify'
 import DisponibilidadView from './DisponibilidadView'
 import {
   updateDisponibilidad,
@@ -23,9 +24,14 @@ export default async function DisponibilidadPage() {
 
   const { data: organization } = await supabase
     .from('organizations')
-    .select('slug')
+    .select('slug, nom')
     .eq('id', profile?.organization_id ?? '')
     .maybeSingle()
+
+  // Suggestion de slug derivee du nom du cabinet -- seulement si aucun slug n'existe deja,
+  // jamais pour ecraser une valeur enregistree. Pre-remplissage client uniquement, rien n'est
+  // ecrit en base tant que le praticien ne clique pas sur "Guardar" (voir updateSlug).
+  const suggestedSlug = !organization?.slug && organization?.nom ? slugify(organization.nom) : null
 
   const { data: settings } = await supabase
     .from('org_settings')
@@ -54,6 +60,7 @@ export default async function DisponibilidadPage() {
   return (
     <DisponibilidadView
       organizationSlug={organization?.slug ?? null}
+      suggestedSlug={suggestedSlug}
       availability={availability ?? []}
       blockedDates={blockedDates ?? []}
       availabilityOverrides={availabilityOverrides ?? []}

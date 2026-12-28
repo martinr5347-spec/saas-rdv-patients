@@ -4,7 +4,8 @@ function escapeHtml(value: string): string {
 
 const TEMPLATE_ES = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e5e7eb;">
   <div style="background-color:#b45309;background:linear-gradient(135deg,#d97706,#b45309);padding:32px 24px;text-align:center;">
-    <div style="font-size:36px;line-height:1;margin:0 0 8px;">&#9888;&#65039;</div>
+    <img src="https://www.nucleo.clinic/images/nucleo-icon-white.png" alt="Núcleo" width="40" height="40" style="display:block;margin:0 auto 8px;" />
+    <div style="font-size:30px;line-height:1;margin:0 0 8px;">&#9888;&#65039;</div>
     <h1 style="margin:0;font-size:19px;color:#ffffff;font-weight:700;">Hubo un problema con tu pago</h1>
   </div>
 
@@ -35,7 +36,8 @@ const TEMPLATE_ES = `<div style="font-family:Arial,Helvetica,sans-serif;max-widt
 
 const TEMPLATE_PT = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e5e7eb;">
   <div style="background-color:#b45309;background:linear-gradient(135deg,#d97706,#b45309);padding:32px 24px;text-align:center;">
-    <div style="font-size:36px;line-height:1;margin:0 0 8px;">&#9888;&#65039;</div>
+    <img src="https://www.nucleo.clinic/images/nucleo-icon-white.png" alt="Núcleo" width="40" height="40" style="display:block;margin:0 auto 8px;" />
+    <div style="font-size:30px;line-height:1;margin:0 0 8px;">&#9888;&#65039;</div>
     <h1 style="margin:0;font-size:19px;color:#ffffff;font-weight:700;">Houve um problema com seu pagamento</h1>
   </div>
 

@@ -4,6 +4,8 @@ import { createServiceRoleClient } from '@/lib/supabase/admin'
 import { alertAdminEmail } from '@/lib/dispatcher'
 import { sendEmail } from '@/lib/dispatcher/channels/email'
 import { buildPagoFallidoEmail } from '@/lib/email-templates/pagoFallido'
+import { buildPagoConfirmadoEmail } from '@/lib/email-templates/pagoConfirmado'
+import { buildSuscripcionCanceladaEmail } from '@/lib/email-templates/suscripcionCancelada'
 
 export async function POST(req: Request) {
   const body = await req.text()
@@ -61,14 +63,33 @@ export async function POST(req: Request) {
           })
         }
 
+        const { data: org } = await supabase.from('organizations').select('nom, pays, langue').eq('id', organizationId).maybeSingle()
+
         try {
-          const { data: org } = await supabase.from('organizations').select('nom, pays').eq('id', organizationId).maybeSingle()
           await alertAdminEmail(
             'Nueva cliente Núcleo',
             `<p>Nueva cliente: <strong>${org?.nom ?? organizationId}</strong></p><p>País: ${org?.pays ?? '-'}</p>`
           )
         } catch (e) {
           console.error('alertAdminEmail (checkout.session.completed) error:', e)
+        }
+
+        try {
+          const { data: praticien } = await supabase
+            .from('users')
+            .select('nom, email')
+            .eq('organization_id', organizationId)
+            .eq('role', 'praticien')
+            .maybeSingle()
+
+          if (praticien?.email) {
+            const monto = ((session.amount_total ?? 0) / 100).toFixed(2)
+            const moneda = (session.currency ?? '').toUpperCase()
+            const { subject, html } = buildPagoConfirmadoEmail(praticien.nom ?? '', org?.langue ?? null, monto, moneda)
+            await sendEmail(praticien.email, subject, html)
+          }
+        } catch (e) {
+          console.error('Erreur email pago confirmado praticien:', e)
         }
         break
       }
@@ -130,8 +151,9 @@ export async function POST(req: Request) {
           .eq('stripe_sub_id', subscription.id)
 
         if (sub?.organization_id) {
+          const { data: org } = await supabase.from('organizations').select('nom, langue').eq('id', sub.organization_id).maybeSingle()
+
           try {
-            const { data: org } = await supabase.from('organizations').select('nom').eq('id', sub.organization_id).maybeSingle()
             const nombreCabinet = org?.nom ?? sub.organization_id
             await alertAdminEmail(
               `Abonnement résilié — ${nombreCabinet}`,
@@ -139,6 +161,24 @@ export async function POST(req: Request) {
             )
           } catch (e) {
             console.error('alertAdminEmail (customer.subscription.deleted) error:', e)
+          }
+
+          try {
+            const { data: praticien } = await supabase
+              .from('users')
+              .select('nom, email')
+              .eq('organization_id', sub.organization_id)
+              .eq('role', 'praticien')
+              .maybeSingle()
+
+            if (praticien?.email) {
+              const periodEnd = subscription.items?.data?.[0]?.current_period_end ?? Math.floor(Date.now() / 1000)
+              const fechaFinAcceso = new Date(periodEnd * 1000).toLocaleDateString(org?.langue === 'pt' ? 'pt-BR' : 'es-PE')
+              const { subject, html } = buildSuscripcionCanceladaEmail(praticien.nom ?? '', org?.langue ?? null, fechaFinAcceso)
+              await sendEmail(praticien.email, subject, html)
+            }
+          } catch (e) {
+            console.error('Erreur email suscripcion cancelada praticien:', e)
           }
         }
         break

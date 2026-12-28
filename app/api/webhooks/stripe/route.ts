@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import { getStripe, Stripe } from '@/lib/payments/stripe'
 import { createServiceRoleClient } from '@/lib/supabase/admin'
 import { alertAdminEmail } from '@/lib/dispatcher'
+import { sendEmail } from '@/lib/dispatcher/channels/email'
+import { buildPagoFallidoEmail } from '@/lib/email-templates/pagoFallido'
 
 export async function POST(req: Request) {
   const body = await req.text()
@@ -84,8 +86,9 @@ export async function POST(req: Request) {
           .eq('stripe_customer_id', invoice.customer as string)
 
         if (sub?.organization_id) {
+          const { data: org } = await supabase.from('organizations').select('nom, langue').eq('id', sub.organization_id).maybeSingle()
+
           try {
-            const { data: org } = await supabase.from('organizations').select('nom').eq('id', sub.organization_id).maybeSingle()
             const nombreCabinet = org?.nom ?? sub.organization_id
             await alertAdminEmail(
               `Pago fallido — ${nombreCabinet}`,
@@ -93,6 +96,22 @@ export async function POST(req: Request) {
             )
           } catch (e) {
             console.error('alertAdminEmail (invoice.payment_failed) error:', e)
+          }
+
+          try {
+            const { data: praticien } = await supabase
+              .from('users')
+              .select('nom, email')
+              .eq('organization_id', sub.organization_id)
+              .eq('role', 'praticien')
+              .maybeSingle()
+
+            if (praticien?.email) {
+              const { subject, html } = buildPagoFallidoEmail(praticien.nom ?? '', org?.langue ?? null)
+              await sendEmail(praticien.email, subject, html)
+            }
+          } catch (e) {
+            console.error('Erreur email pago fallido praticien:', e)
           }
         }
         break

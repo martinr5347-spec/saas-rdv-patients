@@ -10,8 +10,8 @@ const TEMPLATE_ES = `<div style="font-family:Arial,Helvetica,sans-serif;max-widt
   <div style="padding:28px 24px;">
     <p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#1f2937;">
       Hola {{nombre_praticien}}, gracias por confiar en Núcleo. Tu suscripción mensual ya está activa
-      y nada cambia en tu forma de usar la plataforma — seguís teniendo acceso a todo lo que ya
-      conocés de tu período de prueba.
+      y nada cambia en tu forma de usar la plataforma — sigues teniendo acceso a todo lo que ya
+      conoces de tu período de prueba.
     </p>
     <div style="background:#f3f4f6;border-radius:10px;padding:16px 20px;margin:0 0 20px;text-align:center;">
       <div style="font-size:17px;font-weight:700;color:#111827;">{{monto}} {{moneda}} / mes</div>
@@ -21,8 +21,8 @@ const TEMPLATE_ES = `<div style="font-family:Arial,Helvetica,sans-serif;max-widt
   </div>
   <div style="padding:18px 24px;background:#f9fafb;border-top:1px solid #e5e7eb;text-align:center;">
     <p style="margin:0 0 6px;font-size:13px;color:#4b5563;">
-      ¿Alguna duda? Visitá <a href="https://www.nucleo.clinic/dashboard/soporte" style="color:#15803d;">Soporte</a>
-      o escribinos a <a href="mailto:nucleo.clinic.info@gmail.com" style="color:#15803d;">nucleo.clinic.info@gmail.com</a>.
+      ¿Alguna duda? Visita <a href="https://www.nucleo.clinic/dashboard/soporte" style="color:#15803d;">Soporte</a>
+      o escríbenos a <a href="mailto:nucleo.clinic.info@gmail.com" style="color:#15803d;">nucleo.clinic.info@gmail.com</a>.
     </p>
     <p style="margin:0;font-size:12px;color:#9ca3af;">Núcleo</p>
   </div>

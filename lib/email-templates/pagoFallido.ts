@@ -21,14 +21,14 @@ const TEMPLATE_ES = `<div style="font-family:Arial,Helvetica,sans-serif;max-widt
     </p>
     <a href="https://www.nucleo.clinic/dashboard/settings" style="display:block;text-align:center;background:#b45309;color:#ffffff;text-decoration:none;padding:14px 20px;border-radius:8px;font-size:15px;font-weight:600;">Actualizar mi método de pago</a>
     <p style="margin:18px 0 0;font-size:13px;line-height:1.6;color:#6b7280;">
-      Podés hacerlo desde Configuración → Suscripción, en cualquier momento.
+      Puedes hacerlo desde Configuración → Suscripción, en cualquier momento.
     </p>
   </div>
 
   <div style="padding:18px 24px;background:#f9fafb;border-top:1px solid #e5e7eb;text-align:center;">
     <p style="margin:0 0 6px;font-size:13px;color:#4b5563;">
-      ¿Necesitás ayuda? Visitá <a href="https://www.nucleo.clinic/dashboard/soporte" style="color:#b45309;">Soporte</a>
-      o escribinos a <a href="mailto:nucleo.clinic.info@gmail.com" style="color:#b45309;">nucleo.clinic.info@gmail.com</a>.
+      ¿Necesitas ayuda? Visita <a href="https://www.nucleo.clinic/dashboard/soporte" style="color:#b45309;">Soporte</a>
+      o escríbenos a <a href="mailto:nucleo.clinic.info@gmail.com" style="color:#b45309;">nucleo.clinic.info@gmail.com</a>.
     </p>
     <p style="margin:0;font-size:12px;color:#9ca3af;">Núcleo</p>
   </div>

@@ -11,14 +11,14 @@ const TEMPLATE_ES = `<div style="font-family:Arial,Helvetica,sans-serif;max-widt
 
   <div style="padding:28px 24px;">
     <p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#1f2937;">
-      Hola {{nombre_praticien}}, gracias por crear tu cuenta. Ya tenés acceso completo a tu panel —
-      durante estos 7 días podés probar todo sin compromiso.
+      Hola {{nombre_praticien}}, gracias por crear tu cuenta. Ya tienes acceso completo a tu panel —
+      durante estos 7 días puedes probar todo sin compromiso.
     </p>
 
     <div style="background:#f5f3ff;border:1px solid #ede9fe;border-radius:10px;padding:16px 20px;margin:0 0 22px;">
       <p style="margin:0 0 8px;font-size:14px;font-weight:700;color:#5b21b6;">Primer paso</p>
       <p style="margin:0;font-size:14px;line-height:1.6;color:#1f2937;">
-        Andá a <strong>Disponibilidad</strong> para configurar tus horarios de atención — es lo que
+        Ve a <strong>Disponibilidad</strong> para configurar tus horarios de atención — es lo que
         activa tu enlace público de reserva para que tus pacientes puedan agendar solos.
       </p>
     </div>
@@ -30,7 +30,7 @@ const TEMPLATE_ES = `<div style="font-family:Arial,Helvetica,sans-serif;max-widt
       <li>Notas clínicas y fotos de seguimiento</li>
       <li>Mis ingresos y Análisis de tu actividad</li>
       <li>Prescripciones</li>
-      <li>Cobro de acomptes por MercadoPago (configurable vos mismo en Configuración)</li>
+      <li>Cobro de acomptes por MercadoPago (configurable tú mismo en Configuración)</li>
       <li>Recordatorios y confirmaciones por email a tus pacientes</li>
     </ul>
 
@@ -56,8 +56,8 @@ const TEMPLATE_ES = `<div style="font-family:Arial,Helvetica,sans-serif;max-widt
 
   <div style="padding:18px 24px;background:#f9fafb;border-top:1px solid #e5e7eb;text-align:center;">
     <p style="margin:0 0 6px;font-size:13px;color:#4b5563;">
-      ¿Alguna duda? Visitá la página de <a href="https://www.nucleo.clinic/dashboard/soporte" style="color:#6d28d9;">Soporte</a>
-      o escribinos a <a href="mailto:nucleo.clinic.info@gmail.com" style="color:#6d28d9;">nucleo.clinic.info@gmail.com</a>.
+      ¿Alguna duda? Visita la página de <a href="https://www.nucleo.clinic/dashboard/soporte" style="color:#6d28d9;">Soporte</a>
+      o escríbenos a <a href="mailto:nucleo.clinic.info@gmail.com" style="color:#6d28d9;">nucleo.clinic.info@gmail.com</a>.
     </p>
     <p style="margin:0;font-size:12px;color:#9ca3af;">Núcleo</p>
   </div>

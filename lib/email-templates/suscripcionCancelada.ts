@@ -14,15 +14,15 @@ const TEMPLATE_ES = `<div style="font-family:Arial,Helvetica,sans-serif;max-widt
       pagado — no se te va a cobrar nuevamente.
     </p>
     <p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#1f2937;">
-      Si cancelaste por error, o si hay algo que podamos mejorar, escribinos — podés reactivar tu
+      Si cancelaste por error, o si hay algo que podamos mejorar, escríbenos — puedes reactivar tu
       suscripción en cualquier momento desde Configuración.
     </p>
     <a href="https://www.nucleo.clinic/dashboard/settings" style="display:block;text-align:center;background:#111827;color:#ffffff;text-decoration:none;padding:14px 20px;border-radius:8px;font-size:15px;font-weight:600;">Reactivar mi suscripción</a>
   </div>
   <div style="padding:18px 24px;background:#f9fafb;border-top:1px solid #e5e7eb;text-align:center;">
     <p style="margin:0 0 6px;font-size:13px;color:#4b5563;">
-      ¿Alguna duda? Visitá <a href="https://www.nucleo.clinic/dashboard/soporte" style="color:#111827;">Soporte</a>
-      o escribinos a <a href="mailto:nucleo.clinic.info@gmail.com" style="color:#111827;">nucleo.clinic.info@gmail.com</a>.
+      ¿Alguna duda? Visita <a href="https://www.nucleo.clinic/dashboard/soporte" style="color:#111827;">Soporte</a>
+      o escríbenos a <a href="mailto:nucleo.clinic.info@gmail.com" style="color:#111827;">nucleo.clinic.info@gmail.com</a>.
     </p>
     <p style="margin:0;font-size:12px;color:#9ca3af;">Núcleo</p>
   </div>
